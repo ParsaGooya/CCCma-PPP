@@ -32,7 +32,7 @@ class LossStepConfig:
 @dataclasses.dataclass
 class LosspipelineConfig:
     """
-    Document this class.
+    Configure a sequence of weighted loss terms and their shared settings.
 
     Parameters
     ----------
