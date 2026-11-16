@@ -259,7 +259,6 @@ def test_load_dir_output_metadata_mismatch(monkeypatch):
         ConcreteDeterministic(cfg, input_shape=np.array([1]))
 
 
-@pytest.mark.pruned
 def test_load_dir_input_shape_mismatch(monkeypatch):
     import S2D4P.core.models.deterministic as mod
 
@@ -414,6 +413,7 @@ def test_predict_alias_calls_predict():
     assert isinstance(out, deterministicOutput)
 
 
+@pytest.mark.pruned
 def test_compute_loss_requires_criterion():
     module = make_module(input_shape=np.array([1]))
 

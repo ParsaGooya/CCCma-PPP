@@ -588,7 +588,6 @@ def test_empty_checkpoint_name(basic_monitor):
         basic_monitor.checkpoint("  ")
 
 
-@pytest.mark.pruned
 def test_invalid_checkpoint_name_type(basic_monitor):
     with pytest.raises(
         TypeError,
@@ -689,6 +688,7 @@ def test_stop_before_start(basic_monitor):
     assert basic_monitor.running is False
 
 
+@pytest.mark.pruned
 def test_negative_stop_timeout(basic_monitor):
     with pytest.raises(
         ValueError,

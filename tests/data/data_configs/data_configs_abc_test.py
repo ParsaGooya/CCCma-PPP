@@ -484,6 +484,7 @@ def test_resolve_data_applies_rename_dict(tmp_path):
     assert config.list_paths == ["x.nc"]
 
 
+@pytest.mark.pruned
 def test_resolve_data_applies_drop_vars_before_validation(tmp_path):
     dataset = make_valid_ds().assign(removable=((INIT_TIME_DIM,), [1.0, 2.0]))
     config = DummyDataConfig(tmp_path)
@@ -578,7 +579,6 @@ def test_resolve_data_rejects_concat_dim_dimension_without_coordinate(tmp_path):
         run_resolve(config, dataset, files=("data.nc",))
 
 
-@pytest.mark.pruned
 def test_resolve_data_skips_time_validation_without_time_coordinate(tmp_path):
     class StaticConfig(DummyDataConfig):
         @classmethod

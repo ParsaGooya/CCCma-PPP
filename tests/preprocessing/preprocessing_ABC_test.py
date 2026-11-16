@@ -1076,7 +1076,6 @@ class TestAdditionalReductionDims:
         assert result == ("samples",)
         assert preprocessor.large_ensemble is False
 
-    @pytest.mark.pruned
     def test_empty_dimensions_with_no_realization_returns_none(self):
         preprocessor = ConcretePreprocessor(
             dims=(),
@@ -1585,7 +1584,6 @@ class TestInverseTargetTime:
 
         assert result.identical(data[PreprocessModuleABC.init_time_dim])
 
-    @pytest.mark.pruned
     def test_builds_target_time_grid(self):
         preprocessor = ConcretePreprocessor()
         data = xr.DataArray(
@@ -1636,6 +1634,7 @@ class TestInverseTargetTime:
             data[PreprocessModuleABC.lead_time_dim].values,
         )
 
+    @pytest.mark.pruned
     def test_flattens_init_and_lead_time_grids_before_calling_helper(
         self,
     ):
@@ -1715,6 +1714,7 @@ class TestInverseTargetTime:
             2,
         )
 
+    @pytest.mark.pruned
     def test_nat_target_times_raise(self):
         preprocessor = ConcretePreprocessor()
         data = xr.DataArray(

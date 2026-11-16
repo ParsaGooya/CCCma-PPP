@@ -240,6 +240,7 @@ class ConditionalSelector:
         return ConditionalModel()
 
 
+@pytest.mark.pruned
 def test_conditional_flow_branch():
     cfg = cVAEConfig(Architecture=ConditionalSelector(), prior_flow_config=DummyFlow())
 
@@ -322,7 +323,6 @@ def test_forward_with_added_features():
     assert isinstance(m.forward(batch), cVAEOutput)
 
 
-@pytest.mark.pruned
 def test_predict_with_sample_size_and_prior_flow():
     cfg = cVAEConfig(Architecture=DummySelector(), prior_flow_config=DummyFlow())
     m = make_module(cfg)
@@ -402,7 +402,6 @@ def test_load_checkpoint_missing():
         cfg._load_from_checkpoint("missing.pt")
 
 
-@pytest.mark.pruned
 def test_config_load_dir_branch_success(monkeypatch):
     def fake_load_from_checkpoint(self, load_path):
         self.Architecture = DummySelector()
@@ -426,6 +425,7 @@ def test_config_load_dir_branch_success(monkeypatch):
     assert cfg.architecture_config is not None
 
 
+@pytest.mark.pruned
 def test_config_load_dir_branch_with_none_combined_sets_default(monkeypatch):
     def fake_load_from_checkpoint(self, load_path):
         self.Architecture = DummySelector()
@@ -573,7 +573,6 @@ def test_build_load_dir_success_path(monkeypatch):
     assert called["loaded"] is True
 
 
-@pytest.mark.pruned
 def test_build_load_dir_output_shape_mismatch(monkeypatch):
     cfg = cVAEConfig(Architecture=DummySelector())
     cfg.load_dir = "fake_checkpoint.pt"
@@ -847,6 +846,7 @@ class ConstantKLD(torch.nn.Module):
         return torch.tensor(self.value)
 
 
+@pytest.mark.pruned
 def test_forward_eval_uses_validation_noise_sample_count():
     selector = GeneratorSelector()
     module = make_module(
@@ -896,7 +896,6 @@ def test_predict_eval_preserves_explicit_output_sample_size():
     assert request.output_sample_size == 13
 
 
-@pytest.mark.pruned
 def test_compute_loss_expands_matching_target_mask():
     module = make_module()
     criterion = RecordingLoss()
@@ -996,6 +995,7 @@ def test_compute_loss_applies_beta_to_kld():
     assert losses["kld"] == pytest.approx(4.0)
 
 
+@pytest.mark.pruned
 def test_compute_loss_combines_cgcn_reconstruction_loss(monkeypatch):
     cfg = cVAEConfig(
         Architecture=DummySelector(),

@@ -68,7 +68,6 @@ def test_build_activation_silu():
     assert activation.inplace is True
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     "name",
     [
@@ -86,6 +85,7 @@ def test_build_activation_rejects_unsupported_name(name):
         _build_activation(name)
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     "name",
     [

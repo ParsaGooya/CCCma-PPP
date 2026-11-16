@@ -199,6 +199,7 @@ def test_config_build_returns_autoencoder():
     assert model.added_features_dim == 2
 
 
+@pytest.mark.pruned
 def test_config_build_defaults_output_shape():
     config = make_config()
 
@@ -859,7 +860,6 @@ def test_forward_flattens_added_features():
     assert captured["shape"] == (2, 8)
 
 
-@pytest.mark.pruned
 def test_forward_invalid_append_mode_with_features_raises():
     config = make_config(
         append_mode=99,

@@ -361,6 +361,7 @@ class TestNormalizer:
             "b",
         }
 
+    @pytest.mark.pruned
     def test_ensemble_dimension_is_added_to_reduction(self):
         data = xr.DataArray(
             np.arange(
@@ -604,6 +605,7 @@ class TestStandardizer:
             data,
         )
 
+    @pytest.mark.pruned
     def test_yearly_statistics(self):
         scaler = Standardizer(
             dims=[
@@ -937,7 +939,6 @@ class TestFlattennanremove:
         assert tuple(result.dims) == ("ref",)
         assert result.size == 3
 
-    @pytest.mark.pruned
     def test_inverse_requires_ref_dimension(self):
         with pytest.raises(
             ValueError,
@@ -1162,6 +1163,7 @@ class TestAlignStatistic:
                 stat,
             )
 
+    @pytest.mark.pruned
     def test_rejects_multidimensional_time_coordinate(self):
         data = xr.DataArray(
             np.ones(
@@ -1369,6 +1371,7 @@ class TestAlignStatistic:
             ),
         )
 
+    @pytest.mark.pruned
     def test_day_statistic(self):
         data = make_forecast_data(
             times=("2000-01-01",),
@@ -1534,6 +1537,7 @@ class TestAlignStatistic:
                 stat,
             )
 
+    @pytest.mark.pruned
     def test_temporary_coordinates_are_removed(self):
         data = make_forecast_data(
             times=("2000-01-01",),
@@ -1594,7 +1598,6 @@ def test_scaler_preserves_unknown_keyword_arguments(scaler_class):
     assert scaler.dims == ("samples",)
 
 
-@pytest.mark.pruned
 def test_normalizer_applies_mask():
     data = xr.DataArray(
         [1.0, 2.0, 100.0],
@@ -1704,7 +1707,6 @@ def test_grouped_transform_uses_existing_month_coordinate(
     assert result.sizes[TIME_DIM] == 4
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     "scaler_class",
     [
@@ -1770,7 +1772,6 @@ def test_grouped_fit_with_ensemble_reduces_both_dimensions(
     )
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     "scaler_class",
     [
@@ -2721,6 +2722,7 @@ class TestTrendTimeToNumeric:
             [0.0, 1.0],
         )
 
+    @pytest.mark.pruned
     def test_rejects_nonscalar_numpy_origin(self):
         times = xr.DataArray(
             np.asarray(
@@ -2894,7 +2896,6 @@ class TestTrendFitLinearTrend:
 
 
 class TestTrendRemoverFit:
-    @pytest.mark.pruned
     def test_requires_initialization_time_dimension(self):
         data = xr.Dataset(
             {
@@ -3026,7 +3027,6 @@ class TestTrendRemoverFit:
             [1, 2],
         )
 
-    @pytest.mark.pruned
     @pytest.mark.parametrize(
         "frequency,times",
         [
@@ -3288,6 +3288,7 @@ def test_grouped_transform_preserves_time_coordinate(
     )
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     "scaler_class",
     [
@@ -3631,7 +3632,6 @@ class TestAlignStatisticAdditionalBranches:
             [1.0, 32.0],
         )
 
-    @pytest.mark.pruned
     def test_align_all_temporal_stat_dimensions(self):
         data = make_forecast_data(
             times=("2000-01-01",),
@@ -4306,6 +4306,7 @@ class TestAdditionalTrendResetAndFitBranches:
             TIME_DIM,
         ]
 
+    @pytest.mark.pruned
     def test_failed_refit_clears_previous_fit(
         self,
     ):

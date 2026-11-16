@@ -289,6 +289,7 @@ class TestCheckpointCompatibility:
                 output_shape=np.array([1, 3]),
             )
 
+    @pytest.mark.pruned
     def test_output_shape_mismatch_raises(self, tmp_path, matching_runtime_metadata):
         model = self._model_with_checkpoint(make_checkpoint(tmp_path / "model.pt"))
 
@@ -601,6 +602,7 @@ class TestSamplePrior:
         assert passed_condition.shape == (8, 3)
         assert torch.all(passed_condition == 2)
 
+    @pytest.mark.pruned
     def test_user_latent_samples_are_preserved(self):
         model = ConcreteCVAEModel(ConcreteCVAEConfig())
         user_samples = torch.randn(4, 2, 3)
@@ -610,7 +612,6 @@ class TestSamplePrior:
 
         assert latent is user_samples
 
-    @pytest.mark.pruned
     @pytest.mark.parametrize(
         "shape",
         [(2, 3), (4, 3, 3), (5, 2, 3), (4, 2, 4)],
@@ -885,7 +886,6 @@ class TestAdditionalBranchCoverage:
 
         assert all(parameter.requires_grad is True for parameter in model.parameters())
 
-    @pytest.mark.pruned
     def test_load_state_dict_collects_garbage(self, tmp_path):
         model = ConcreteModel(ConcreteModelConfig())
         path = tmp_path / "model.pt"

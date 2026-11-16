@@ -280,7 +280,6 @@ class TestCVAEUNetConfig:
         )
         assert model.added_features_dim == 2
 
-    @pytest.mark.pruned
     def test_deterministic_guess_channel_mismatch_is_rejected(self):
         resolved = Mock(
             spec=UNetConfig,
@@ -308,6 +307,7 @@ class TestCVAEUNetConfig:
                 deterministic_guess_config=selector,
             )
 
+    @pytest.mark.pruned
     def test_deterministic_guess_generator_is_rejected(self):
         resolved = Mock(
             spec=UNetConfig,
@@ -335,7 +335,6 @@ class TestCVAEUNetConfig:
                 deterministic_guess_config=selector,
             )
 
-    @pytest.mark.pruned
     @pytest.mark.parametrize(
         "activation,hidden_channels",
         [
@@ -380,7 +379,6 @@ class TestCVAEUNetConfig:
                 deterministic_guess_config=selector,
             )
 
-    @pytest.mark.pruned
     def test_valid_shared_output_configuration(self):
         resolved = Mock(
             spec=UNetConfig,
@@ -463,7 +461,6 @@ class TestCVAEUNetInitialization:
                 output_shape=output_shape,
             )
 
-    @pytest.mark.pruned
     @pytest.mark.parametrize(
         "input_shape",
         [
@@ -501,6 +498,7 @@ class TestCVAEUNetInitialization:
                 ),
             )
 
+    @pytest.mark.pruned
     def test_rejects_depth_larger_than_input(self):
         with pytest.raises(
             ValueError,
@@ -849,7 +847,6 @@ class TestPrepareInput:
         assert result.tensor is x
         assert result.mask is None
 
-    @pytest.mark.pruned
     def test_resizes_and_concatenates_condition(self):
         model = make_model()
 
@@ -879,7 +876,6 @@ class TestPrepareInput:
             8,
         )
 
-    @pytest.mark.pruned
     def test_creates_condition_mask_when_missing(self):
         model = make_model()
 
@@ -1339,7 +1335,6 @@ class TestForward:
             3,
         )
 
-    @pytest.mark.pruned
     def test_forward_clamps_posterior_variance(self):
         model = self.make_stubbed_model()
 
@@ -1416,6 +1411,7 @@ class TestForward:
             ),
         )
 
+    @pytest.mark.pruned
     def test_forward_adds_deterministic_guess(self):
         model = self.make_stubbed_model()
 
@@ -1979,6 +1975,7 @@ class TestAdditionalPrepareInput:
             8,
         )
 
+    @pytest.mark.pruned
     def test_condition_then_features_channel_order(self):
         model = make_model()
 
@@ -2248,6 +2245,7 @@ class TestAdditionalDeterministicGuessConfiguration:
                 deterministic_guess_config=selector,
             )
 
+    @pytest.mark.pruned
     def test_shared_output_accepts_matching_clip_output(self):
         resolved = make_real_unet_config()
         resolved.clip_output = None
@@ -2320,7 +2318,6 @@ class TestAdditionalConfigProperties:
 
         assert config.transpose_kernel_sizes == []
 
-    @pytest.mark.pruned
     def test_condition_channels_reference_model_channels(self):
         channels = [4, 8, 16]
 
@@ -2382,7 +2379,6 @@ class TestAdditionalInitializationBranches:
 
         assert generation.call_args.kwargs["latent_size"] == 5
 
-    @pytest.mark.pruned
     def test_checkpoint_configuration_loads_state(self):
         config = make_config()
         checkpoint_config = object()
@@ -2436,6 +2432,7 @@ class TestAdditionalInitializationBranches:
         )
         assert model.deterministic_guess is deterministic_model
 
+    @pytest.mark.pruned
     def test_shared_output_uses_deterministic_output_block(
         self,
     ):
@@ -2534,6 +2531,7 @@ class TestAdditionalInitializationBranches:
 
 
 class TestAdditionalPrepareInputBranches:
+    @pytest.mark.pruned
     def test_condition_mask_is_broadcast(self):
         model = make_model()
 
@@ -2868,6 +2866,7 @@ class TestAdditionalForwardBranches:
 
 
 class TestAdditionalDeterministicGuessRequest:
+    @pytest.mark.pruned
     def test_request_contains_all_inputs(self):
         model = make_model()
 
@@ -3310,6 +3309,7 @@ class TestAdditionalGenerationForward:
             8,
         )
 
+    @pytest.mark.pruned
     def test_generator_does_not_repeat_for_zero_samples(
         self,
         monkeypatch,
@@ -3382,7 +3382,6 @@ class TestAdditionalGenerationForward:
             8,
         )
 
-    @pytest.mark.pruned
     def test_generation_passes_resize_shapes_in_order(
         self,
     ):

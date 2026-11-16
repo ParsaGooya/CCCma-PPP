@@ -2297,6 +2297,7 @@ class TestAdditionalToDataset:
 
 
 class TestInverseRename:
+    @pytest.mark.pruned
     def test_none_rename_dictionary_returns_original_dataset(self):
         pipeline = PreprocessingPipeline()
         pipeline.rename_dict = None
@@ -2391,7 +2392,6 @@ class TestAdditionalGetPreprocessors:
 
         assert result is second
 
-    @pytest.mark.pruned
     def test_named_lookup_is_case_sensitive(self):
         pipeline, _, _ = make_fitted_pipeline()
 

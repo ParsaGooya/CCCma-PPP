@@ -613,6 +613,7 @@ class TestAddFittedPreprocessor:
 
 
 class TestGetWeights:
+    @pytest.mark.pruned
     def test_uses_observation_before_model(self):
         model = make_data_config(
             spatial_coords={
@@ -830,6 +831,7 @@ class TestGetWeights:
             is flattener
         )
 
+    @pytest.mark.pruned
     def test_matching_channel_weights(self):
         model = make_data_config(
             names=[
@@ -883,7 +885,6 @@ class TestGetWeights:
             "pr",
         ]
 
-    @pytest.mark.pruned
     def test_inconsistent_channel_weights_raise(self):
         model = make_data_config(
             names=[
@@ -1138,6 +1139,7 @@ class TestTargetMetadata:
             "longitude",
         ]
 
+    @pytest.mark.pruned
     def test_rejects_missing_model_and_observation(self):
         config = DummyDatasetConfig()
         operator = DatasetOperator(config)
@@ -1391,7 +1393,6 @@ class TestAdditionalFitPreprocessors:
         assert kwargs["selection"][INIT_TIME_DIM] is train_times
         assert kwargs["selection"][LEAD_TIME_DIM] is model.coords[LEAD_TIME_DIM]
 
-    @pytest.mark.pruned
     def test_model_fit_includes_realization_coordinate(self):
         model = make_data_config(
             realizations=[
@@ -1410,6 +1411,7 @@ class TestAdditionalFitPreprocessors:
 
         assert selection[REALIZATION_DIM] is model.coords[REALIZATION_DIM]
 
+    @pytest.mark.pruned
     def test_observation_fit_does_not_request_mask(self):
         observation = make_data_config()
         config = DummyDatasetConfig(
@@ -1471,7 +1473,6 @@ class TestAdditionalFitPreprocessors:
 
         assert REALIZATION_DIM not in selection
 
-    @pytest.mark.pruned
     def test_dynamic_condition_fit_includes_realization(self):
         condition = make_data_config(
             realizations=[
@@ -1491,7 +1492,6 @@ class TestAdditionalFitPreprocessors:
 
         assert selection[REALIZATION_DIM] is condition.coords[REALIZATION_DIM]
 
-    @pytest.mark.pruned
     def test_static_condition_does_not_call_get_input_times(self):
         condition = make_data_config()
         config = DummyDatasetConfig(
@@ -1512,6 +1512,7 @@ class TestAdditionalFitPreprocessors:
             save_name=None,
         )
 
+    @pytest.mark.pruned
     def test_model_and_condition_each_use_input_time_selection(self):
         model = make_data_config()
         condition = make_data_config()
@@ -1553,7 +1554,6 @@ class TestAdditionalFitPreprocessors:
 
         assert config._fitted_preprocessors is False
 
-    @pytest.mark.pruned
     def test_fitted_flag_reflects_pipeline_states(self):
         model_pipeline = make_pipeline()
         model_pipeline.fitted = True
@@ -1988,6 +1988,7 @@ class TestAdditionalGetWeights:
 
 
 class TestAdditionalInputMetadata:
+    @pytest.mark.pruned
     def test_condition_only_with_model_as_condition(self):
         condition = make_data_config(
             names=[
@@ -2020,7 +2021,6 @@ class TestAdditionalInputMetadata:
             "latitude",
         ]
 
-    @pytest.mark.pruned
     def test_condition_dimensions_determine_input_dimensions(self):
         model = make_data_config(
             spatial_coords={

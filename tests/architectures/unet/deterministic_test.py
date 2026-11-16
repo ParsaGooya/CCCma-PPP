@@ -442,7 +442,6 @@ def test_config_build_passes_none_values():
     )
 
 
-@pytest.mark.pruned
 def test_model_defaults_output_shape_to_input_shape():
     model = make_model(
         input_shape=(2, 16, 16),
@@ -469,6 +468,7 @@ def test_model_rejects_invalid_input_rank(input_shape):
         )
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     "output_shape",
     [
@@ -517,6 +517,7 @@ def test_model_accepts_different_spatial_shapes_with_hidden_output():
     assert model.output_shape == (1, 8, 8)
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     "input_shape",
     [
@@ -690,7 +691,6 @@ def test_down_blocks_without_skip_processing():
     assert all(block.skip_processor is None for block in model.down_blocks)
 
 
-@pytest.mark.pruned
 def test_up_blocks_use_kernel_sizes_in_decoder_order():
     config = make_config(
         channels=[4, 8, 16],
@@ -810,6 +810,7 @@ def test_prepare_input_concatenates_added_features():
     assert result.mask is None
 
 
+@pytest.mark.pruned
 def test_prepare_input_adds_valid_feature_mask():
     model = make_model(
         added_features_dim=3,
@@ -895,7 +896,6 @@ def test_forward_with_added_features():
     assert result.output.shape == (2, 1, 16, 16)
 
 
-@pytest.mark.pruned
 def test_forward_resizes_to_output_shape(
     monkeypatch,
 ):
@@ -2683,7 +2683,6 @@ def test_sic_unclipped_output_can_exceed_unit_interval():
     assert torch.any(result > 1)
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     (
         "activation",
@@ -2808,7 +2807,6 @@ def test_no_skip_model_forward():
     )
 
 
-@pytest.mark.pruned
 def test_processed_skip_model_forward():
     model = make_model(
         config=make_config(
@@ -3017,7 +3015,6 @@ def test_chunked_decoder_does_not_repeat_bottleneck_or_skips():
     repeat.assert_not_called()
 
 
-@pytest.mark.pruned
 def test_chunked_forward_restores_output_sample_and_batch_dimensions():
     model = make_model(
         config=make_config(
@@ -3101,6 +3098,7 @@ def test_chunked_decoder_resizes_every_generated_sample():
     )
 
 
+@pytest.mark.pruned
 def test_chunked_decoder_without_skips_uses_recorded_resize_shapes():
     model = make_model(
         config=make_config(

@@ -443,7 +443,6 @@ class TestLoadXarrayData:
                     init_time_dim=INIT_TIME_DIM,
                 )
 
-    @pytest.mark.pruned
     def test_auxiliary_coordinate_must_use_expected_dimension(self):
         dataset = make_dataset().rename(
             {
@@ -856,6 +855,7 @@ class TestCalculateTargetTimes:
             1,
         )
 
+    @pytest.mark.pruned
     def test_rejects_invalid_resolution(self):
         with pytest.raises(
             ValueError,
@@ -869,7 +869,6 @@ class TestCalculateTargetTimes:
 
 
 class TestCreateTrainMask:
-    @pytest.mark.pruned
     def test_integer_lead_times(self):
         init_times = np.array(
             [
@@ -1076,6 +1075,7 @@ class TestCreateTrainMask:
                 init_time_dim=INIT_TIME_DIM,
             )
 
+    @pytest.mark.pruned
     def test_rejects_single_initialization_time(self):
         with pytest.raises(
             ValueError,
@@ -1131,7 +1131,6 @@ class TestAddMonths:
 
 
 class TestAddLeadTimes:
-    @pytest.mark.pruned
     def test_numpy_daily_offsets(self):
         result = add_lead_times(
             init_times=np.array(
@@ -2081,6 +2080,7 @@ class TestAdditionalLoadXarrayData:
                     },
                 )
 
+    @pytest.mark.pruned
     def test_empty_rename_dictionary_is_accepted(self):
         dataset = make_dataset()
 
@@ -2193,6 +2193,7 @@ class TestAdditionalLoadXarrayData:
             ),
         )
 
+    @pytest.mark.pruned
     def test_auxiliary_coordinate_validation_is_called(self):
         dataset = make_dataset()
 
@@ -2380,7 +2381,6 @@ class TestStandardizeTime:
                 time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_rejects_time_coordinate_over_different_dimension(self):
         dataset = xr.Dataset(
             {
@@ -3463,6 +3463,7 @@ class TestAdditionalAddCftimeOffset:
             30,
         )
 
+    @pytest.mark.pruned
     def test_all_leap_calendar_keeps_february_twenty_ninth(
         self,
     ):
@@ -3534,7 +3535,6 @@ class TestAdditionalDaysInCftimeMonth:
             == 30
         )
 
-    @pytest.mark.pruned
     def test_all_leap_thirty_one_day_month(self):
         assert (
             _days_in_cftime_month(
@@ -3545,7 +3545,6 @@ class TestAdditionalDaysInCftimeMonth:
             == 31
         )
 
-    @pytest.mark.pruned
     def test_proleptic_gregorian_uses_calendar_module(self):
         assert (
             _days_in_cftime_month(
@@ -3688,6 +3687,7 @@ class TestAdditionalGetTimeRepresentation:
 
         assert get_time_representation(data) == "datetime"
 
+    @pytest.mark.pruned
     def test_rejects_string_data_array(self):
         data = xr.DataArray(
             [
@@ -3756,7 +3756,6 @@ class TestAdditionalInferTimeResolution:
 
         assert infer_time_resolution(times) == "year"
 
-    @pytest.mark.pruned
     def test_empty_index_raises(self):
         with pytest.raises(
             ValueError,

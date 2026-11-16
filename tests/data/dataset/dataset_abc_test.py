@@ -439,7 +439,6 @@ def test_invalid_condition_methods_are_rejected(method):
         config._check_condition_method()
 
 
-@pytest.mark.pruned
 def test_invalid_condition_method_message_lists_valid_values():
     config = ConcreteDatasetConfig(
         forecast=make_data_config(), condition_method="bad_method"
@@ -654,7 +653,6 @@ def test_forecast_is_converted_to_condition_when_reused():
     builder.assert_called_once_with()
 
 
-@pytest.mark.pruned
 def test_no_conditioning_resolves_to_none():
     config = ConcreteDatasetConfig(
         forecast=make_data_config(), condition=None, condition_method="static"
@@ -718,7 +716,6 @@ def test_check_forecast_without_forecast_returns_self():
     assert config._check_forecast() is config
 
 
-@pytest.mark.pruned
 def test_same_member_rejects_ensemble_mean_forecast():
     config = ConcreteDatasetConfig(
         forecast=make_data_config(ensemble_mean=True), condition_method="same_member"
@@ -728,6 +725,7 @@ def test_same_member_rejects_ensemble_mean_forecast():
         config._check_forecast()
 
 
+@pytest.mark.pruned
 def test_same_member_accepts_member_forecast():
     config = ConcreteDatasetConfig(
         forecast=make_data_config(ensemble_mean=False, realizations=[0, 1]),
@@ -776,7 +774,6 @@ def test_member_methods_require_realization_coordinate(method):
         config_check(condition, method)._check_condition()
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize("method", ["cross_ensemble", "same_member"])
 def test_member_methods_accept_member_condition(method):
     condition = make_data_config(
@@ -950,6 +947,7 @@ def test_missing_condition_time_value_is_rejected():
         check_pair(model, condition)
 
 
+@pytest.mark.pruned
 def test_missing_condition_lead_time_value_is_rejected():
     model = make_data_config(lead_times=[1, 2, 3])
     condition = make_data_config(
@@ -1117,6 +1115,7 @@ def test_constructor_rejects_missing_sources():
         )
 
 
+@pytest.mark.pruned
 def test_constructor_rejects_invalid_condition_method():
     with pytest.raises(ValueError, match="Invalid condition_method"):
         ConcreteDatasetConfig(
@@ -1390,7 +1389,6 @@ def test_build_rejects_each_missing_dimension(missing):
         features.build_time_features(coords)
 
 
-@pytest.mark.pruned
 def test_build_without_features_returns_self_and_skips_lead_times():
     features = AddedTimeFeatures(TimeFeatureReference(), None)
 
@@ -2304,6 +2302,7 @@ def test_static_condition_sample_uses_empty_selection():
     assert result == "CONDITION"
 
 
+@pytest.mark.pruned
 def test_condition_sample_selects_matching_time():
     data = xr.Dataset(
         {"condition": (INIT_TIME_DIM, [10.0, 20.0])},

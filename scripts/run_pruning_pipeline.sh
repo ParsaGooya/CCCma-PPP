@@ -2,6 +2,9 @@
 
 set -e
 
+echo "Deleting previous results..."
+rm -fr ../output/test_suite_analysis/
+
 echo "Clearing previous coverage..."
 coverage erase
 

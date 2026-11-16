@@ -230,6 +230,7 @@ class TestBatchDataABC:
 
 
 class TestDataloaderConfigABC:
+    @pytest.mark.pruned
     def test_initial_state(self):
         config = ConcreteDataloaderConfig(
             num_data_workers=1,
@@ -347,6 +348,7 @@ class TestDataloaderConfigABC:
             make_available_times().values,
         )
 
+    @pytest.mark.pruned
     def test_select_requested_times_rejects_early_start(self):
         config = ConcreteDataloaderConfig()
 
@@ -361,7 +363,6 @@ class TestDataloaderConfigABC:
                 )
             )
 
-    @pytest.mark.pruned
     def test_select_requested_times_rejects_late_stop(self):
         config = ConcreteDataloaderConfig()
 
@@ -784,7 +785,6 @@ class TestDataloader:
             5,
         ]
 
-    @pytest.mark.pruned
     def test_subset_loader_from_zero_returns_every_batch(self):
         config = ConcreteDataloaderConfig(
             batch_size=2,
@@ -1055,6 +1055,7 @@ def test_parse_year_bound_rejects_invalid_strings(
         config._parse_year_bound(bound)
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     "bound",
     [
@@ -1194,7 +1195,6 @@ def test_select_requested_times_rejects_invalid_start_type():
         )
 
 
-@pytest.mark.pruned
 def test_select_requested_times_rejects_invalid_stop_type():
     config = ConcreteDataloaderConfig()
 
@@ -1273,6 +1273,7 @@ def test_local_sampler_method_returns_none():
     assert loader._get_dataloader_sampler() is None
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     (
         "rank",

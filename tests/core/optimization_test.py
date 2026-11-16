@@ -92,6 +92,7 @@ def test_cosine_scheduler_without_warmup():
     assert isinstance(state, dict)
 
 
+@pytest.mark.pruned
 def test_cosine_scheduler_with_warmup():
     module = make_module()
     opt = make_optimizer(module)
@@ -615,7 +616,6 @@ def test_lr_scheduler_build_rounds_partial_accumulation_batch_up():
     assert config.warmup_steps == 3
 
 
-@pytest.mark.pruned
 def test_optimizer_build_forwards_gradient_accumulation_steps():
     module = make_module()
     scheduler_config = LRSchedulerConfig(
@@ -808,7 +808,6 @@ def test_scheduler_holds_minimum_lr_after_final_step():
         assert param_group["lr"] == pytest.approx(0.002)
 
 
-@pytest.mark.pruned
 def test_scheduler_does_not_increment_after_final_step_when_holding_minimum():
     module = make_module()
     optimizer = make_optimizer(module)
@@ -862,6 +861,7 @@ def test_scheduler_continues_stepping_when_minimum_is_not_held(
     assert scheduler.num_steps == config.total_steps + 1
 
 
+@pytest.mark.pruned
 def test_scheduler_hold_minimum_updates_every_parameter_group():
     first = nn.Parameter(torch.tensor([1.0]))
     second = nn.Parameter(torch.tensor([2.0]))

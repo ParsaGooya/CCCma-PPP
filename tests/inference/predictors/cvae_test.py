@@ -457,7 +457,6 @@ def test_build_latent_sampler_requires_stats_file(
         predictor.build_latent_sampler()
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     "stats",
     [
@@ -495,6 +494,7 @@ def test_build_latent_sampler_rejects_incomplete_stats(
         predictor.build_latent_sampler()
 
 
+@pytest.mark.pruned
 def test_build_latent_sampler_uses_loaded_statistics(
     tmp_path,
 ):
@@ -533,6 +533,7 @@ def test_build_latent_sampler_uses_loaded_statistics(
     assert result is expected
 
 
+@pytest.mark.pruned
 def test_infer_on_batch_requires_target_for_stats(
     tmp_path,
     monkeypatch,
@@ -731,7 +732,6 @@ def test_infer_on_batch_adds_decoder_noise(
     )
 
 
-@pytest.mark.pruned
 def test_batch_to_netcdf_latent_requires_variables(
     tmp_path,
 ):
@@ -921,7 +921,6 @@ def test_get_latent_samples_uses_existing_sampler(
     assert result.shape == (4, 3, 5)
 
 
-@pytest.mark.pruned
 def test_infer_on_batch_save_latent_requires_target(
     tmp_path,
     monkeypatch,
@@ -953,6 +952,7 @@ def test_infer_on_batch_save_latent_requires_target(
     assert model.predict_kwargs is None
 
 
+@pytest.mark.pruned
 def test_infer_on_batch_save_latent_forwards_and_returns(
     tmp_path,
     monkeypatch,

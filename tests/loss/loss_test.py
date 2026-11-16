@@ -194,7 +194,6 @@ def test_forward_total_loss_branch():
     assert isinstance(loss, torch.Tensor)
 
 
-@pytest.mark.pruned
 def test_checked_dimensionality_cache():
     cfg = LosspipelineConfig(loss_pipeline=[LossStepConfig(name="a")])
     pipe = cfg.build(make_weights(), num_output_dimensions=3)
@@ -706,6 +705,7 @@ def test_loads_mask_from_netcdf(
     )
 
 
+@pytest.mark.pruned
 def test_build_with_saved_mask_requires_output_shape():
     config = LosspipelineConfig(
         loss_pipeline=[
@@ -780,7 +780,6 @@ def test_resolve_output_mask_preserves_matching_channel_mask():
     assert config.output_mask is original
 
 
-@pytest.mark.pruned
 def test_resolve_output_mask_rejects_dimension_count():
     config = LosspipelineConfig(
         loss_pipeline=[
@@ -833,6 +832,7 @@ def test_resolve_output_mask_rejects_spatial_mismatch():
         )
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     "mask_channels",
     [

@@ -802,7 +802,6 @@ def test_figures_dir_property(tmp_path):
     assert "figures" in str(cfg.figures_dir)
 
 
-@pytest.mark.pruned
 def test_prepare_directory_copy_resume_branch(tmp_path):
     src = tmp_path / "src"
     dst = tmp_path / "dst"
@@ -1715,6 +1714,7 @@ def test_prepare_directory_copytree_branch_real(tmp_path):
     assert (dst / "hello.txt").exists()
 
 
+@pytest.mark.pruned
 def test_non_mlp_without_flatten_branch(tmp_path):
     loader = DummyTrainLoader()
 
@@ -1739,7 +1739,6 @@ def test_non_mlp_without_flatten_branch(tmp_path):
     assert cfg is not None
 
 
-@pytest.mark.pruned
 def test_non_mlp_with_flatten_branch(tmp_path):
     loader = DummyTrainLoader()
 
@@ -2416,6 +2415,7 @@ def test_prepare_directory_root_false_copy_resume_false_yaml_present(tmp_path):
     cfg.prepare_directory(d, yaml_config=yaml_path)
 
 
+@pytest.mark.pruned
 def test_prepare_directory_root_true_copy_resume_true_yaml_present(tmp_path):
     src = tmp_path / "src"
     dst = tmp_path / "dst"
@@ -2571,7 +2571,6 @@ def test_generator_branch_true_valid(tmp_path):
     assert cfg is not None
 
 
-@pytest.mark.pruned
 def test_cvae_requires_beta_finder(tmp_path):
     trainer = DummyTrainer()
     trainer.beta_finder = None
@@ -2740,6 +2739,7 @@ def test_check_io_multid_with_flattener_wrong_dims():
         )
 
 
+@pytest.mark.pruned
 def test_check_io_multid_with_flattener_correct_dims():
     with pytest.raises(
         RuntimeError,
@@ -3368,7 +3368,6 @@ def test_build_trainer_passes_optimizer_arguments(
     assert received["gradient_accumulation_steps"] == 1
 
 
-@pytest.mark.pruned
 def test_check_io_2d_accepts_two_dimensions():
     _check_IO(
         {
@@ -3380,6 +3379,7 @@ def test_check_io_2d_accepts_two_dimensions():
     )
 
 
+@pytest.mark.pruned
 def test_check_io_2d_accepts_flattener_for_non_2d_data():
     _check_IO(
         {

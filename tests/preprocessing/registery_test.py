@@ -119,6 +119,7 @@ class TestRegister:
         ):
             registry.register("example")
 
+    @pytest.mark.pruned
     def test_duplicate_name_error_lists_available_names(self):
         registry = Registery()
         registry.register("first")(DefaultClass)
@@ -150,6 +151,7 @@ class TestRegister:
         with pytest.raises(ValueError):
             registry.register("example")
 
+    @pytest.mark.pruned
     @pytest.mark.parametrize(
         "value",
         [
@@ -379,6 +381,7 @@ class TestGetWithDictionary:
 
         assert result.kwargs == config
 
+    @pytest.mark.pruned
     def test_configuration_dictionary_is_not_mutated(self):
         registry = Registery()
         registry.register("configurable")(ConfigurableClass)
@@ -457,7 +460,6 @@ class TestGetInvalidConfig:
 
         assert "list" in str(exc_info.value)
 
-    @pytest.mark.pruned
     def test_invalid_config_error_reports_class_name(self):
         registry = Registery()
         registry.register("example")(DefaultClass)

@@ -741,7 +741,6 @@ class TestClassRegister:
         )
         assert result is decorator
 
-    @pytest.mark.pruned
     def test_duplicate_registration_error_is_propagated(
         self,
         isolated_registry,
@@ -769,7 +768,6 @@ class TestClassRegister:
         ):
             PreprocessingStepSelector.register(123)
 
-    @pytest.mark.pruned
     def test_non_class_registration_error_is_propagated(
         self,
         isolated_registry,

@@ -439,7 +439,6 @@ def test_init_workers_zero_removes_prefetch():
     assert config.prefetch_factor is None
 
 
-@pytest.mark.pruned
 def test_init_workers_positive_preserves_prefetch(
     dataset_config,
 ):
@@ -489,7 +488,6 @@ def test_input_metadata(dataset_config):
     assert dataset_config.ds_operator.input_calls == 1
 
 
-@pytest.mark.pruned
 def test_target_metadata_requires_train_config(
     dataset_config,
 ):
@@ -633,6 +631,7 @@ def test_setup_existing_preprocessors_skips_fit(
     assert dataset_config.load_called is True
 
 
+@pytest.mark.pruned
 def test_build_loader_requires_setup(
     dataset_config,
 ):

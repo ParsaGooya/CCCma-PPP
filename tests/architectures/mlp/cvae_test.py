@@ -154,6 +154,7 @@ class TestCVaEMLPConfig:
 
         assert config.condition_embedding_size == 7
 
+    @pytest.mark.pruned
     def test_independent_latent_requires_condition_in_decoder(self):
         with pytest.raises(
             ValueError,
@@ -217,7 +218,6 @@ class TestCVaEMLPConfig:
 
 
 class TestCVaEMLPInitialization:
-    @pytest.mark.pruned
     def test_defaults_output_shape_to_input_shape(self):
         model = cVAE_MLP(
             config=make_config(),
@@ -390,7 +390,6 @@ class TestRecognition:
 
         return model
 
-    @pytest.mark.pruned
     def test_applies_target_mask(self):
         model = self.make_stubbed_model()
 
@@ -634,6 +633,7 @@ class TestCondition:
             features,
         )
 
+    @pytest.mark.pruned
     def test_dependent_latent_returns_distribution(self):
         model = make_model(
             condition_dependant_latent=True,

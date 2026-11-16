@@ -689,7 +689,6 @@ def test_aggregate_train_stats_root_skip_none_stat(
     assert saved == {}
 
 
-@pytest.mark.pruned
 def test_aggregate_predictions_missing_year_coord(
     tmp_path,
 ):
@@ -2232,7 +2231,6 @@ class TestAggregatePredictionFiles:
         assert second.exists()
         assert temp_dir.exists()
 
-    @pytest.mark.pruned
     def test_empty_initialization_times_raise_runtime_error(
         self,
         tmp_path,
@@ -2618,6 +2616,7 @@ class TestWriterSetupCompletion:
             for _, message in logger.messages
         )
 
+    @pytest.mark.pruned
     def test_training_stats_failure_prevents_setup_completion(
         self,
         tmp_path,
@@ -3710,6 +3709,7 @@ def test_writer_config_rejects_negative_output_sampling(
         )
 
 
+@pytest.mark.pruned
 def test_writer_config_rejects_aggregate_and_predict_only_together(
     tmp_path,
 ):
