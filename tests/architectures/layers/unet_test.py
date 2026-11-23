@@ -2539,7 +2539,6 @@ def test_unet_output_sic_hidden_structure():
     )
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     (
         "hidden_channels",

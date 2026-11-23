@@ -855,6 +855,7 @@ class TestSetupDistributed:
 
 
 class TestBuildTrainLoader:
+    @pytest.mark.pruned
     def test_requires_setup(self):
         config = make_initialized_config()
 
@@ -891,7 +892,6 @@ class TestBuildValidationLoader:
 
         assert result is None
 
-    @pytest.mark.pruned
     def test_raises_when_validation_is_disabled(self):
         config = make_initialized_config(
             num_validation_years=0,

@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+from multiprocessing import Pool
 from pathlib import Path
 
 # Find project root (one level up from this script's directory)
@@ -15,10 +16,9 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 
 # Final output file - maps tests to the code branches they execute
 OUTPUT = OUTPUT_DIR / "test_map.json"
-# Checkpoint file - saved after each test (resume if interrupted)
+# Checkpoint file - periodically saved as we process tests (resume if interrupted)
 CHECKPOINT = OUTPUT_DIR / "test_map_checkpoint.json"
-# Temporary file - coverage data gets written here by the coverage tool
-TMP_COV = OUTPUT_DIR / "tmp_cov.json"
+
 
 # If we crashed before, load the checkpoint so we don't re-run completed tests
 if CHECKPOINT.exists():
@@ -34,6 +34,7 @@ else:
     # Starting fresh - empty map
     test_map = {}
     completed_tests = set()
+
 
 # Ask pytest to list all tests without actually running them
 result = subprocess.run(
@@ -56,73 +57,74 @@ remaining = [t for t in tests if t not in completed_tests]
 
 print(f"Remaining tests: {len(remaining)}")
 
-# Run tests ONE BY ONE (sequential, not parallel like the other script)
-# This is slower but easier to debug since output isn't mixed between processes
-for i, test in enumerate(remaining, 1):
-    print("\n=================================================")
-    print(f"[{i}/{len(remaining)}]")
-    print(test)
-    print("=================================================")
 
-    # Clear any previous coverage data from the last test
-    subprocess.run(
-        ["coverage", "erase"],
-        capture_output=True,
-        text=True,
-    )
+def run_test(test):
+    """
+    Run a single test with code coverage tracking.
+    Returns coverage data showing which code branches the test executed.
+
+    This function runs in a worker process, so each test is isolated.
+    """
+    print(f"[PID {os.getpid()}] Running: {test}", flush=True)
+
+    # Temporary file to store coverage data for this test
+    TMP_COV = OUTPUT_DIR / f"tmp_cov_{os.getpid()}.json"
+
+    # Set up environment variables for this worker process
+    env = os.environ.copy()
+    # Each worker gets its own coverage file (prevents conflicts)
+    env["COVERAGE_FILE"] = str(OUTPUT_DIR / f".coverage.{os.getpid()}")
+    # Each worker gets its own temp directory for pytest
+    env["PYTEST_ADDOPTS"] = f"--basetemp={OUTPUT_DIR / f'tmp_{os.getpid()}'}"
+
+    # Clear any previous coverage data from this worker
+    subprocess.run(["coverage", "erase"], capture_output=True, env=env)
 
     # Run the test and collect code coverage data
     # --branch: track not just lines, but individual code branches (if/else paths)
+    # -p no:cacheprovider: disable pytest's cache plugin
     run_result = subprocess.run(
-        ["coverage", "run", "--branch", "-m", "pytest", test],
+        [
+            "coverage",
+            "run",
+            "--branch",  # Track branches (more detailed than line coverage)
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",  # Disable cache to avoid conflicts
+            test,
+        ],
         capture_output=True,
         text=True,
+        env=env,
     )
 
-    print("RETURN CODE:", run_result.returncode)
-
-    # Check if test execution failed
+    # If test failed, return error info instead of trying to get coverage
     if run_result.returncode != 0:
-        print("\nTEST FAILED")
-
-        # Print test output so we can debug why it failed
-        print("\nSTDOUT:")
-        print(run_result.stdout[-3000:])  # Last 3000 chars (avoid huge output)
-
-        print("\nSTDERR:")
-        print(run_result.stderr[-3000:])
-
-        # Skip to next test (don't save coverage data for failed tests)
-        continue
+        return {
+            "test": test,
+            "status": "failed",
+            "stdout": run_result.stdout[-1000:],  # Last 1000 chars (avoid huge output)
+            "stderr": run_result.stderr[-1000:],
+        }
 
     # Convert coverage data to JSON format
-    # This gives us structured data we can parse
     json_result = subprocess.run(
         ["coverage", "json", "-o", str(TMP_COV)],
         capture_output=True,
         text=True,
+        env=env,
     )
 
     if json_result.returncode != 0:
-        print("\nFAILED TO GENERATE COVERAGE JSON")
-
-        print(json_result.stdout)
-        print(json_result.stderr)
-
-        # Skip to next test if we can't get coverage data
-        continue
+        return {"test": test, "status": "cov_failed"}
 
     # Load the coverage JSON file
     try:
         with open(TMP_COV) as f:
             cov = json.load(f)
-
-    except Exception as e:
-        print("\nFAILED TO LOAD COVERAGE JSON")
-        print(e)
-
-        # Skip to next test if we can't parse the JSON
-        continue
+    except Exception:
+        return {"test": test, "status": "cov_parse_failed"}
 
     # Extract branch coverage data, filtering out third-party libraries
     test_data = {}
@@ -139,27 +141,57 @@ for i, test in enumerate(remaining, 1):
         if branches:
             test_data[module] = branches
 
-    # Store the coverage data for this test
-    test_map[test] = test_data
+    return {"test": test, "status": "ok", "data": test_data}
 
-    # Print summary of what this test covered
-    print(f"Modules with branch coverage: {len(test_data)}")
 
-    total_branches = sum(len(v) for v in test_data.values())
+# Use 16 parallel workers to run tests faster
+# (each test runs in its own process with isolated coverage data)
+NUM_WORKERS = 16
 
-    print(f"Total executed branches: {total_branches}")
+print(f"Using {NUM_WORKERS} workers")
+completed = 0
+total = len(remaining)
 
-    # Save progress to checkpoint (so we can resume if script crashes)
-    with open(CHECKPOINT, "w") as f:
-        json.dump(test_map, f, indent=2)
+# Pool processes tests in parallel
+# imap_unordered: returns results as they complete (not in order, but faster feedback)
+with Pool(NUM_WORKERS) as pool:
+    for result in pool.imap_unordered(run_test, remaining):
+        completed += 1
 
-    # Also save to final output file
-    with open(OUTPUT, "w") as f:
-        json.dump(test_map, f, indent=2)
+        test = result["test"]
 
-    print("Checkpoint saved")
+        print(f"\n[{completed}/{total}] Finished: {test}", flush=True)
 
-# Write final output (make sure everything is written)
+        # Check if test execution failed
+        if result["status"] != "ok":
+            print(f" Failed: {result['status']}", flush=True)
+
+            # Print last part of output so we can see what went wrong
+            print(result["stdout"])
+            print(result["stderr"])
+
+            # Skip to next test (don't save coverage data for failed tests)
+            continue
+
+        # Test passed - extract coverage data
+        test_map[test] = result["data"]
+
+        # Print summary of what this test covered
+        total_branches = sum(len(v) for v in result["data"].values())
+
+        print(f"Modules: {len(result['data'])}", flush=True)
+        print(f"Branches: {total_branches}", flush=True)
+
+        # Save progress to checkpoint (so we can resume if script crashes)
+        with open(CHECKPOINT, "w") as f:
+            json.dump(test_map, f, indent=2)
+
+        # Also save to final output file (constantly updated)
+        with open(OUTPUT, "w") as f:
+            json.dump(test_map, f, indent=2)
+
+
+# Write final output (in case last batch of results hasn't been written yet)
 with open(OUTPUT, "w") as f:
     json.dump(test_map, f, indent=2)
 

@@ -1120,6 +1120,7 @@ class TestGenerate:
 
 
 class TestDeterministicGuess:
+    @pytest.mark.pruned
     def test_returns_none_without_deterministic_model(self):
         model = make_model()
         model.deterministic_guess = None
@@ -2866,7 +2867,6 @@ class TestAdditionalForwardBranches:
 
 
 class TestAdditionalDeterministicGuessRequest:
-    @pytest.mark.pruned
     def test_request_contains_all_inputs(self):
         model = make_model()
 

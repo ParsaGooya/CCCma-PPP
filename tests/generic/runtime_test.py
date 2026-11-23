@@ -112,7 +112,6 @@ class TestRuntimeContextDefaults:
 
 
 class TestRuntimeContextCustomDirectories:
-    @pytest.mark.pruned
     def test_preserves_custom_checkpoint_directory(
         self,
         tmp_path,
@@ -168,6 +167,7 @@ class TestRuntimeContextCustomDirectories:
 
         assert context.GLOBAL_MONITORING_DIR is custom
 
+    @pytest.mark.pruned
     def test_preserves_custom_output_directory(
         self,
         tmp_path,

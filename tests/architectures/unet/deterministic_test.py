@@ -2683,6 +2683,7 @@ def test_sic_unclipped_output_can_exceed_unit_interval():
     assert torch.any(result > 1)
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     (
         "activation",

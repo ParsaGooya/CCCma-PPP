@@ -451,6 +451,7 @@ def test_init_workers_positive_preserves_prefetch(
     assert config.prefetch_factor == 8
 
 
+@pytest.mark.pruned
 def test_available_times_requires_config():
     config = make_loader_config()
 
@@ -631,7 +632,6 @@ def test_setup_existing_preprocessors_skips_fit(
     assert dataset_config.load_called is True
 
 
-@pytest.mark.pruned
 def test_build_loader_requires_setup(
     dataset_config,
 ):

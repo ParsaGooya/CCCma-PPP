@@ -310,7 +310,6 @@ def test_mse_lowres_uses_avg_pool2d():
     assert loss.average_pool is F.avg_pool2d
 
 
-@pytest.mark.pruned
 def test_mse_lowres_invalid_kernel():
     with pytest.raises(
         ValueError,
@@ -1288,6 +1287,7 @@ def test_frobenius_spatial_multiple_channels():
     assert result >= 0
 
 
+@pytest.mark.pruned
 def test_frobenius_channel():
     result = Frobenius_norm(
         w2d(),
@@ -1420,7 +1420,6 @@ def test_frobenius_generative_spatial():
     assert torch.isfinite(result)
 
 
-@pytest.mark.pruned
 def test_frobenius_generative_channel():
     context = make_context(generative_modeling=True)
 
@@ -1440,6 +1439,7 @@ def test_frobenius_generative_channel():
     assert torch.isfinite(result)
 
 
+@pytest.mark.pruned
 def test_frobenius_generator_and_generative():
     context = make_context(
         generator=True,

@@ -1523,6 +1523,7 @@ class TestAdditionalInitialization:
         assert pipeline.name == "tas_pipeline"
         assert pipeline.rename_dict is rename_dict
 
+    @pytest.mark.pruned
     def test_load_directory_calls_private_loader(
         self,
         monkeypatch,
@@ -2297,7 +2298,6 @@ class TestAdditionalToDataset:
 
 
 class TestInverseRename:
-    @pytest.mark.pruned
     def test_none_rename_dictionary_returns_original_dataset(self):
         pipeline = PreprocessingPipeline()
         pipeline.rename_dict = None

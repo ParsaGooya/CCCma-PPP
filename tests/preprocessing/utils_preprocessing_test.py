@@ -605,7 +605,6 @@ class TestStandardizer:
             data,
         )
 
-    @pytest.mark.pruned
     def test_yearly_statistics(self):
         scaler = Standardizer(
             dims=[
@@ -1772,6 +1771,7 @@ def test_grouped_fit_with_ensemble_reduces_both_dimensions(
     )
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     "scaler_class",
     [
