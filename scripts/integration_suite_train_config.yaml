@@ -35,6 +35,14 @@ train_loader:
       start: 1
       end: 12
 
+    condition:
+      paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/dummy_mask
+      names:
+        - tas
+      preprocessing_pipeline:
+        preprocessors_list:
+          - name: flattener
+
   batch_size: 10
   time_features:
     - time

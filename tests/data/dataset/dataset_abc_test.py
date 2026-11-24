@@ -51,7 +51,6 @@ def make_data_config(
     time_coords_type="datetime",
     preprocessing_pipeline=None,
 ):
-    """A stand-in for ForecastDataConfig that exposes coords, indexes and info."""
     names = [name] if names is None else list(names)
     if paths is None:
         paths = [f"{name}.nc"]
@@ -218,7 +217,6 @@ def config_with_condition(condition, method, forecast=None):
 
 
 def patch_targets(targets):
-    """Control add_lead_times so feature arithmetic can be checked directly."""
     return patch.object(
         module,
         "add_lead_times",
@@ -238,7 +236,6 @@ def sample_coordinates():
 
 
 def initialize_dataset(dataset, overrides=None):
-    """Run DatasetABC.__init__ with the expensive stages replaced by mocks."""
     defaults = {
         "_check_init": Mock(),
         "_resolve_mask": Mock(),

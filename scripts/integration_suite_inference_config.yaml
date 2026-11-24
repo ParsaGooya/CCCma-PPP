@@ -1,9 +1,8 @@
-experiment_dir: /space/hall7/sitestore/eccc/crd/cccma/users/rna002/output/S2D4P_tests/test1
+experiment_dir: somepath
 
 writer:
   predictor:
     num_latent_samples: 10
-
   num_output_sampling: 1
 
 inference_loader:
@@ -11,3 +10,42 @@ inference_loader:
   inference_years_slice: [2020, 2020]
   num_data_workers: 0
   load: True
+  time_features: [time, lead_time, month_sin, month_cos]
+
+  dataset:
+    forecast:
+      paths: somepath
+      names: [tas]
+      preprocessing_pipeline:
+        preprocessors_list:
+          - name: anomalies
+            args:
+              dims: [time]
+      ensemble_mean: True
+      concat_dim: time
+      rename_dict:
+        year: time
+
+    # reference:
+    #   paths: somepath
+    #   names: [tas]
+    #   preprocessing_pipeline:
+    #     preprocessors_list:
+    #       - name: anomalies
+    #         args:
+    #           dims: [time]
+    #           frequency: month
+    #   concat_dim: time
+
+    condition_method: ensemble_mean
+    lead_times:
+      start: 1
+      end: 12
+
+    condition:
+      paths: somepath
+      names:
+        - tas
+      preprocessing_pipeline:
+        preprocessors_list:
+          - name: flattener

@@ -150,7 +150,6 @@ class ConcreteCVAEModel(cVAEArchABC):
         return None
 
     def _condition(self, condition, condition_mask=None, added_features=None):
-        """Return constant (mu, log_var) so tests can assert on the prior."""
         batch_size = condition.shape[0]
         kwargs = dict(dtype=condition.dtype, device=condition.device)
 
@@ -216,7 +215,6 @@ def make_load_config(path, *, strict=True, freeze_weights=False):
 
 @pytest.fixture
 def matching_runtime_metadata(monkeypatch):
-    """Make RuntimeContext metadata match the default checkpoint metadata."""
     monkeypatch.setattr(RuntimeContext, "INPUT_VAR_METADATA", {"tas": {}})
     monkeypatch.setattr(RuntimeContext, "TARGET_VAR_METADATA", {"pr": {}})
 
@@ -274,7 +272,6 @@ class TestCheckpointCompatibility:
     def test_matching_checkpoint_is_accepted(self, tmp_path, matching_runtime_metadata):
         model = self._model_with_checkpoint(make_checkpoint(tmp_path / "model.pt"))
 
-        # Should not raise.
         model._validate_checkpoint_compatibility(
             input_shape=np.array([2, 3]),
             output_shape=np.array([1, 3]),

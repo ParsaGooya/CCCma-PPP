@@ -75,7 +75,6 @@ def make_checkpoint(
     input_shape=None,
     output_shape=None,
 ):
-    """Save a checkpoint in the layout that `_load_config_from_checkpoint` reads."""
     torch.save(
         {
             "module_config": {
@@ -99,12 +98,6 @@ def patch_checkpoint_loader(
     config,
     checkpoint_config=None,
 ):
-    """
-    Replace `_load_config_from_checkpoint` with a stub.
-
-    Returns the checkpoint config the stub hands back, so tests can check
-    identity.
-    """
     sentinel = checkpoint_config if checkpoint_config is not None else object()
 
     def fake_loader(load_dir, freeze_weights=False):

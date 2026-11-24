@@ -60,7 +60,6 @@ def make_ensemble_ds() -> xr.Dataset:
 
 
 def make_static_ds() -> xr.Dataset:
-    """A dataset with spatial dimensions only and no time coordinate."""
     return xr.Dataset(
         {"var": ((NN_DIM,), [1.0, 2.0])},
         coords={NN_DIM: [0, 1]},
@@ -149,7 +148,6 @@ class DummyDataConfig(DataConfigABC):
 
 
 def patch_data_source(info=None):
-    """Stub the module-level loaders so a config can be built without files."""
     if info is None:
         info = Mock()
     return patch.multiple(
@@ -160,7 +158,6 @@ def patch_data_source(info=None):
 
 
 def run_resolve(config, dataset, files=("x.nc",)):
-    """Call `_resolve_data` with file discovery and xarray opening stubbed out."""
     open_kwargs = (
         {"side_effect": dataset}
         if isinstance(dataset, list)
@@ -367,8 +364,7 @@ def test_resolve_data_rejects_missing_required_dims(tmp_path):
 
 @pytest.mark.pruned
 def test_resolve_data_rejects_scalar_init_time_coordinate(tmp_path):
-    # Init time as a scalar coordinate is not a dimension, so the required
-    # init-time dimension is missing and validation must fail.
+
     ds = xr.Dataset(
         {"var": ((LEAD_TIME_DIM, NN_DIM), np.arange(4, dtype=float).reshape(2, 2))},
         coords={

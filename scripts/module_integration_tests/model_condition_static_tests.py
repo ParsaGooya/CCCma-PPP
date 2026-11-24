@@ -24,7 +24,7 @@ from S2D4P.generic.distributed import Distributed
 import dacite
 from S2D4P.train.train_configs import TrainConfig
 
-# Import architecture modules
+
 from S2D4P.architectures.mlp import cvae as _mlp_cvae  # noqa: F401
 from S2D4P.architectures.mlp import (
     deterministic as _mlp_deterministic,  # noqa: F401
@@ -35,12 +35,10 @@ from S2D4P.architectures.unet import (
 )
 from S2D4P.generic import registry_imports  # noqa: F401
 
-# Import loss modules
+
 from S2D4P.loss import kld as _loss_kld  # noqa: F401
 from S2D4P.loss import loss as _loss_pipeline  # noqa: F401
 from S2D4P.loss import utils_loss as _loss_utils  # noqa: F401
-
-# Import the training entry point
 
 
 warnings.filterwarnings("ignore")
@@ -72,7 +70,6 @@ CSV_COLUMNS = [
 
 
 def call_with_supported_arguments(function, **kwargs):
-    """Call function with only supported kwargs"""
     import inspect
 
     signature = inspect.signature(function)
@@ -90,7 +87,6 @@ def setup_train_loader(
     return_spatial_mask: bool = True,
     shuffle: bool = False,
 ) -> Any:
-    """Set up training data loader"""
     case_dir = Path(config_path).resolve().parent
     case_dir.mkdir(parents=True, exist_ok=True)
     RuntimeContext.GLOBAL_EXP_DIR = str(case_dir)
@@ -111,7 +107,6 @@ def setup_train_loader(
 
 
 def load_train_config(config_path: Path) -> Any:
-    """Load training config from file"""
     data = prepare_config(config_path)
     if data is None:
         raise ValueError(f"Config is empty: {config_path}")
@@ -132,37 +127,22 @@ def run_test_case(
     mode: str,
     output_dir: Path,
 ) -> bool:
-    """
-    Run a test case using a pre-existing config file.
-
-    Args:
-        config_file: Path to config YAML file (relative to scripts dir)
-        mode: 'cvae' or 'deterministic'
-        output_dir: Shared output directory for results
-
-    Returns:
-        True if passed, False if failed
-    """
     case_name = f"model_condition_static_{mode}"
     cases_dir = output_dir / "cases"
     case_dir = cases_dir / StringUtils.clean_name(case_name)
     config_path = case_dir / "config.yaml"
     log_path = case_dir / "case.log"
 
-    # Setup
     case_dir.mkdir(parents=True, exist_ok=True)
     LoggingUtils.cleanup_handlers()
 
     try:
-        # Load config from file
         cfg = prepare_config(config_file)
         if cfg is None:
             raise ValueError(f"Config is empty: {config_file}")
 
-        # Write config to case directory
         ConfigManager.write_yaml(cfg, config_path)
 
-        # Load and setup loader
         config = load_train_config(config_path)
         loader = setup_train_loader(
             config,
@@ -172,26 +152,22 @@ def run_test_case(
             shuffle=False,
         )
 
-        # Validate dataset
         DataModulesUtils.test_dataset_getitem_format(
             loader.dataset, init_time_dim=INIT_TIME_DIM, lead_time_dim=LEAD_TIME_DIM
         )
 
-        # Setup plotting
         paths = PathManager(cases_dir, output_dir).case_paths(case_name)
         fetcher = OutputFetcher(paths["case_dir"], max_plot_channels=16)
 
         all_metadata = []
         batch_sizes = []
 
-        # Check premade mask
         mask_check = DataModulesUtils.check_premade_mask_in_dataset(loader.dataset)
 
         if mask_check["has_mask_attribute"]:
             fetcher.extract_and_save_premade_mask(loader.dataset)
             fetcher.plot_premade_mask(loader.dataset)
 
-        # Process batches
         for i, batch in enumerate(LimitedLoader(loader, 4)):
             if i == 0:
                 fetcher.plot_batch(batch, loader=loader)
@@ -214,7 +190,6 @@ def run_test_case(
                 all_metadata.extend(batch_metadata)
                 batch_sizes.append(len(batch_metadata))
 
-        # Save metadata
         if all_metadata:
             fetcher.save_batch_metadata(
                 all_metadata,
@@ -260,14 +235,11 @@ def run_test_case(
 
 
 def main() -> None:
-    """Run static condition cases from existing config files"""
     root = Path("/fs/site7/eccc/crd/cccma/users/rna002/S2D4P/scripts")
 
-    # Single shared output directory for both modes
     output_dir = root / "../../output" / "data_modules_model_condition_static"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Config files to run
     configs = {
         "cvae": "scripts/module_integration_tests/model_condition_static_cvae_config.yaml",
         "deterministic": "scripts/module_integration_tests/model_condition_static_deterministic_config.yaml",

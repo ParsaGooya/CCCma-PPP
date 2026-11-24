@@ -66,7 +66,6 @@ class DummyInfo:
 
 
 def patch_data_source(info=None):
-    """Stub out data loading on the base class so configs can be built in isolation."""
     if info is None:
         info = DummyInfo()
 
