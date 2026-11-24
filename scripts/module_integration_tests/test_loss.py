@@ -101,11 +101,12 @@ def instrument(pipe):
 
 def run_traced(pipe, data, target, label, expected_raw=None):
     print(f"\n  [{label}]")
-    print(f"    steps: {pipe.steps}")
-    print(f"    weights: {pipe.config.loss_weights}")
+    print(f"    steps: {pipe.steps}   weights: {pipe.config.loss_weights}")
     print(
         f"    input data shape: {tuple(data.shape)}   input target shape: {tuple(target.shape)}"
     )
+    print(f"    original data: id {id(data)}, values {show_tensor(data)}")
+    print(f"    original target: id {id(target)}, values {show_tensor(target)}")
     snap_d, snap_t = data.clone(), target.clone()
     log = instrument(pipe)
     val, err = attempt(lambda: pipe(data, target))
@@ -124,35 +125,23 @@ def run_traced(pipe, data, target, label, expected_raw=None):
         reported = float(parts[name])
         print(f"    term {idx} '{name}'")
         print(
-            f"      data object id: original {id(data)}, received {id(rec['data_obj'])}"
+            f"      received data: id {id(rec['data_obj'])}, values {show_tensor(rec['data_snap'])}"
         )
         print(
-            f"      target object id: original {id(target)}, received {id(rec['target_obj'])}"
-        )
-        print(
-            f"      data values: original {show_tensor(snap_d)}, received {show_tensor(rec['data_snap'])}"
-        )
-        print(
-            f"      target values: original {show_tensor(snap_t)}, received {show_tensor(rec['target_snap'])}"
+            f"      received target: id {id(rec['target_obj'])}, values {show_tensor(rec['target_snap'])}"
         )
         print(
             f"      loss: term output {fmt(raw)}, reported by pipeline {fmt(reported)}"
         )
-        print(f"      weight: {w}")
         print(f"      weighted contribution: {fmt(raw)} x {w} = {fmt(contrib)}")
         print(f"      running total: {fmt(running)}")
-        if expected_raw and name in expected_raw:
-            print(
-                f"      hand-computed value: {fmt(expected_raw[name])}, term output: {fmt(raw)}"
-            )
     print(f"    total from pipeline: {fmt(total)}")
     print(f"    sum of weighted contributions: {fmt(running)}")
-    print(
-        f"    data before call: {show_tensor(snap_d)}, after call: {show_tensor(data)}"
-    )
-    print(
-        f"    target before call: {show_tensor(snap_t)}, after call: {show_tensor(target)}"
-    )
+    if expected_raw:
+        for name, exp in expected_raw.items():
+            print(f"    hand-computed {name}: {fmt(exp)}")
+    print(f"    data after call: {show_tensor(data)}")
+    print(f"    target after call: {show_tensor(target)}")
     return total, parts
 
 
@@ -183,7 +172,6 @@ def req1(mods):
         "weights 0.2 / 0.3 / 0.5",
         expected_raw={"mse": hand_mse, "mse_2": hand_mse},
     )
-    print(f"    hand-computed MSE of this data and target: {fmt(hand_mse)}")
 
     cfg0 = loss.LosspipelineConfig(
         loss_pipeline=[Step(name="mse"), Step(name="mse")], loss_weights=[1.0, 0.0]
