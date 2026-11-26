@@ -1,4 +1,4 @@
-experiment_dir: somepath
+experiment_dir: /space/hall7/sitestore/eccc/crd/cccma/users/rna002/output/S2D4P_tests/test9
 
 writer:
   predictor:
@@ -14,7 +14,7 @@ inference_loader:
 
   dataset:
     forecast:
-      paths: somepath
+      paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/forecast_data/datetime
       names: [tas]
       preprocessing_pipeline:
         preprocessors_list:
@@ -26,24 +26,21 @@ inference_loader:
       rename_dict:
         year: time
 
-    # reference:
-    #   paths: somepath
-    #   names: [tas]
-    #   preprocessing_pipeline:
-    #     preprocessors_list:
-    #       - name: anomalies
-    #         args:
-    #           dims: [time]
-    #           frequency: month
-    #   concat_dim: time
+    reference:
+      paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/observations/ERA5/datetime
+      names: [tas]
+      preprocessing_pipeline:
+        preprocessors_list:
+          - name: anomalies
+            args:
+              dims: [time]
+              frequency: month
+      concat_dim: time
 
     condition_method: ensemble_mean
-    lead_times:
-      start: 1
-      end: 12
 
     condition:
-      paths: somepath
+      paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/dummy_mask
       names:
         - tas
       preprocessing_pipeline:

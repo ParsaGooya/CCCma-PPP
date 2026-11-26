@@ -16,6 +16,7 @@ train_loader:
       concat_dim: time
       rename_dict:
         year: time
+      drop_vars_list: [height]
 
     reference:
       paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/observations/ERA5/datetime
@@ -30,7 +31,7 @@ train_loader:
 
       concat_dim: time
 
-    condition_method: ensemble_mean
+    condition_method: static
     lead_times:
       start: 1
       end: 12
@@ -39,9 +40,9 @@ train_loader:
       paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/dummy_mask
       names:
         - tas
-      preprocessing_pipeline:
-        preprocessors_list:
-          - name: flattener
+      # preprocessing_pipeline:
+      #   preprocessors_list:
+      #     - name: flattener
 
   batch_size: 10
   time_features:
