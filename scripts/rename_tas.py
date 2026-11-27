@@ -1,47 +1,62 @@
 from pathlib import Path
+
 import xarray as xr
-import tempfile
-import os
 
-# rename tas instances to tas_std and use tas_std instead of height
-
-root_dir = Path(
+ROOT_DIR = Path(
     "/space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas_std/forecast_data"
 )
 
-output_dir = Path
+OUTPUT_DIR = Path("/fs/site7/eccc/crd/cccma/users/rna002/output/inference_test_data")
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-for nc_file in root_dir.rglob("*.nc"):
+VALID_ENCODING_KEYS = {
+    "zlib",
+    "complevel",
+    "shuffle",
+    "fletcher32",
+    "contiguous",
+    "chunksizes",
+    "dtype",
+    "_FillValue",
+    "endian",
+    "szip",
+    "szip_coding",
+    "szip_pixels_per_block",
+    "blosc",
+    "blosc_shuffle",
+    "zstd",
+    "bzip2",
+    "least_significant_digit",
+    "significant_digits",
+    "quantize_mode",
+}
+
+for nc_file in ROOT_DIR.rglob("*.nc"):
     try:
-        ds = xr.open_dataset(nc_file)
+        with xr.open_dataset(nc_file) as ds:
+            if "tas" not in ds.data_vars:
+                print(f"Skipping {nc_file}: no 'tas' variable")
+                continue
 
-        if "tas" not in ds:
-            print(f"Skipping {nc_file}: no 'tas' variable")
-            ds.close()
-            continue
+            ds_out = ds.rename({"tas": "tas_std"})
 
-        # Preserve original encodings (compression, chunksizes, dtype, fill values, etc.)
-        encoding = {name: dict(var.encoding) for name, var in ds.variables.items()}
+            encoding = {}
+            for name, var in ds.variables.items():
+                out_name = "tas_std" if name == "tas" else name
+                encoding[out_name] = {
+                    k: v for k, v in var.encoding.items() if k in VALID_ENCODING_KEYS
+                }
 
-        ds_out = ds.rename({"tas": "tas_std"})
+            out_file = OUTPUT_DIR / nc_file.relative_to(ROOT_DIR)
+            out_file.parent.mkdir(parents=True, exist_ok=True)
 
-        with tempfile.NamedTemporaryFile(
-            suffix=".nc",
-            dir=nc_file.parent,
-            delete=False,
-        ) as tmp:
-            tmp_path = tmp.name
+            ds_out.to_netcdf(
+                out_file,
+                engine="netcdf4",
+                encoding=encoding,
+            )
 
-        ds_out.to_netcdf(
-            tmp_path,
-            engine="netcdf4",
-            encoding=encoding,
-        )
-
-        ds.close()
-        os.replace(tmp_path, nc_file)
-
-        print(f"Updated {nc_file}")
+        print(f"Wrote {out_file}")
 
     except Exception as e:
         print(f"Failed for {nc_file}: {e}")

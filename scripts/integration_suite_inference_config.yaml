@@ -10,7 +10,6 @@ inference_loader:
   inference_years_slice: [2020, 2020]
   num_data_workers: 0
   load: True
-  time_features: [time, lead_time, month_sin, month_cos]
 
   dataset:
     forecast:

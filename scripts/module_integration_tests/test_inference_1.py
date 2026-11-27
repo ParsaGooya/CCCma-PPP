@@ -552,7 +552,6 @@ def record_trained_model(case, passed):
     TRAINED_MODELS_JSON.write_text(json.dumps(models, indent=2), encoding="utf-8")
 
 
-# All 7 non-empty subsets of forecast, condition, reference.
 INFERENCE_SOURCE_COMBOS = [
     combination
     for size in (1, 2, 3)

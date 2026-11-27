@@ -32,14 +32,13 @@ CASE_DIR = OUTPUT_DIR / "cases"
 RESULTS_CSV = OUTPUT_DIR / "inference_results.csv"
 
 TRAIN_CASE = "train_base"
-# SOURCES = ("forecast", "reference", "condition")
+
 SOURCES = ("forecast", "condition")
 NEW_VARIABLE = "tas_std"
 
 
 INFERENCE_CASES = [
     ("infer_height_forecast", "forecast"),
-    # ("infer_height_reference", "reference"),
     ("infer_height_condition", "condition"),
 ]
 
@@ -126,7 +125,6 @@ def base_inference_config():
     train_loader = read_yaml(BASE_TRAIN_CONFIG)["train_loader"]
     inference_loader = config["inference_loader"]
     inference_loader["dataset"].pop("reference", None)
-    # inference_loader["dataset"] = deepcopy(train_loader["dataset"])
 
     if train_loader.get("time_features") is not None:
         inference_loader["time_features"] = deepcopy(train_loader["time_features"])
