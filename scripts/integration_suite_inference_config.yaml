@@ -13,7 +13,7 @@ inference_loader:
 
   dataset:
     forecast:
-      paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/forecast_data/datetime
+      paths: /fs/site7/eccc/crd/cccma/users/rna002/output/inference_test_data
       names: [tas]
       preprocessing_pipeline:
         preprocessors_list:
