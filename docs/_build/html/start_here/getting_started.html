@@ -14,9 +14,9 @@
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="../_static/documentation_options.js?v=5929fcd5"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -426,7 +426,7 @@
 <span class="nt">save_checkpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 
 <span class="nt">train_loader</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">dataset_config</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">dataset</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">model</span><span class="p">:</span>
 <span class="w">      </span><span class="c1"># ModelDataConfig arguments</span>
 <span class="w">    </span><span class="nt">observation</span><span class="p">:</span>
@@ -440,7 +440,11 @@
 
 <span class="nt">module</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deterministic</span>
-<span class="w">  </span><span class="c1"># Module-specific configuration</span>
+<span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">config</span><span class="p p-Indicator">:</span>
+<span class="w">   </span><span class="c1"># Model-specific configuration</span>
+<span class="w">     </span><span class="nt">Architecture</span><span class="p">:</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">UNet</span>
+<span class="w">       </span><span class="c1"># Architecture-specific configuration</span>
 
 <span class="nt">losspipeline</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># LosspipelineConfig arguments</span>
@@ -609,7 +613,7 @@
 |       |-- Lead-time selection
 |       `-- Conditioning method
 |-- Predictor configuration
-|   `-- Module-specific inference settings
+|   `-- Model-specific inference settings
 `-- Additional inference settings
 </pre></div>
 </div>
