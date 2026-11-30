@@ -8,6 +8,7 @@ from S2D4P.generic.runtime import RuntimeContext
 
 
 class TestRuntimeContextDefaults:
+    @pytest.mark.pruned
     def test_default_experiment_directory_is_current_directory(
         self,
         monkeypatch,
@@ -23,6 +24,7 @@ class TestRuntimeContextDefaults:
             Path,
         )
 
+    @pytest.mark.pruned
     def test_default_checkpoint_directory(
         self,
         tmp_path,
@@ -33,6 +35,7 @@ class TestRuntimeContextDefaults:
 
         assert context.GLOBAL_CHECKPOINT_DIR == (tmp_path / "checkpoints")
 
+    @pytest.mark.pruned
     def test_default_figures_directory(
         self,
         tmp_path,
@@ -43,6 +46,7 @@ class TestRuntimeContextDefaults:
 
         assert context.GLOBAL_FIGURES_DIR == (tmp_path / "figures")
 
+    @pytest.mark.pruned
     def test_default_log_directory(
         self,
         tmp_path,
@@ -53,6 +57,7 @@ class TestRuntimeContextDefaults:
 
         assert context.GLOBAL_LOG_DIR == (tmp_path / "logs")
 
+    @pytest.mark.pruned
     def test_default_monitoring_directory(
         self,
         tmp_path,
@@ -63,6 +68,7 @@ class TestRuntimeContextDefaults:
 
         assert context.GLOBAL_MONITORING_DIR == (tmp_path / "resource_monitoring")
 
+    @pytest.mark.pruned
     def test_default_output_directory(
         self,
         tmp_path,
@@ -73,6 +79,7 @@ class TestRuntimeContextDefaults:
 
         assert context.GLOBAL_OUTPUT_DIR == (tmp_path / "inference")
 
+    @pytest.mark.pruned
     def test_all_default_subdirectories_are_derived_from_experiment_directory(
         self,
         tmp_path,
@@ -91,6 +98,7 @@ class TestRuntimeContextDefaults:
         )
         assert context.GLOBAL_OUTPUT_DIR == (experiment_directory / "inference")
 
+    @pytest.mark.pruned
     def test_default_metadata_is_none(
         self,
         tmp_path,
@@ -117,6 +125,7 @@ class TestRuntimeContextCustomDirectories:
 
         assert context.GLOBAL_CHECKPOINT_DIR is custom
 
+    @pytest.mark.pruned
     def test_preserves_custom_figures_directory(
         self,
         tmp_path,
@@ -130,6 +139,7 @@ class TestRuntimeContextCustomDirectories:
 
         assert context.GLOBAL_FIGURES_DIR is custom
 
+    @pytest.mark.pruned
     def test_preserves_custom_log_directory(
         self,
         tmp_path,
@@ -143,6 +153,7 @@ class TestRuntimeContextCustomDirectories:
 
         assert context.GLOBAL_LOG_DIR is custom
 
+    @pytest.mark.pruned
     def test_preserves_custom_monitoring_directory(
         self,
         tmp_path,
@@ -156,6 +167,7 @@ class TestRuntimeContextCustomDirectories:
 
         assert context.GLOBAL_MONITORING_DIR is custom
 
+    @pytest.mark.pruned
     def test_preserves_custom_output_directory(
         self,
         tmp_path,
@@ -169,6 +181,7 @@ class TestRuntimeContextCustomDirectories:
 
         assert context.GLOBAL_OUTPUT_DIR is custom
 
+    @pytest.mark.pruned
     def test_preserves_all_custom_directories(
         self,
         tmp_path,
@@ -215,6 +228,7 @@ class TestRuntimeContextCustomDirectories:
 
 
 class TestRuntimeContextMetadata:
+    @pytest.mark.pruned
     def test_preserves_input_metadata(
         self,
         tmp_path,
@@ -238,6 +252,7 @@ class TestRuntimeContextMetadata:
 
         assert context.INPUT_VAR_METADATA is metadata
 
+    @pytest.mark.pruned
     def test_preserves_target_metadata(
         self,
         tmp_path,
@@ -260,6 +275,7 @@ class TestRuntimeContextMetadata:
 
         assert context.TARGET_VAR_METADATA is metadata
 
+    @pytest.mark.pruned
     def test_input_and_target_metadata_are_independent(
         self,
         tmp_path,
@@ -287,6 +303,7 @@ class TestRuntimeContextMetadata:
 
 
 class TestRuntimeContextInitializationBehavior:
+    @pytest.mark.pruned
     def test_does_not_create_directories(
         self,
         tmp_path,
@@ -305,6 +322,7 @@ class TestRuntimeContextInitializationBehavior:
         assert not (experiment_directory / "resource_monitoring").exists()
         assert not (experiment_directory / "inference").exists()
 
+    @pytest.mark.pruned
     def test_instances_are_independent(
         self,
         tmp_path,
@@ -320,6 +338,7 @@ class TestRuntimeContextInitializationBehavior:
         assert first.GLOBAL_LOG_DIR != (second.GLOBAL_LOG_DIR)
         assert first.GLOBAL_OUTPUT_DIR != (second.GLOBAL_OUTPUT_DIR)
 
+    @pytest.mark.pruned
     def test_explicit_custom_directory_does_not_affect_other_defaults(
         self,
         tmp_path,
@@ -340,6 +359,7 @@ class TestRuntimeContextInitializationBehavior:
         )
         assert context.GLOBAL_OUTPUT_DIR == (experiment_directory / "inference")
 
+    @pytest.mark.pruned
     def test_explicit_none_subdirectories_trigger_defaults(
         self,
         tmp_path,
@@ -361,6 +381,7 @@ class TestRuntimeContextInitializationBehavior:
 
 
 class TestRuntimeContextStringExperimentDirectory:
+    @pytest.mark.pruned
     def test_string_experiment_directory_currently_raises_type_error(
         self,
     ):
@@ -372,6 +393,7 @@ class TestRuntimeContextStringExperimentDirectory:
                 GLOBAL_EXP_DIR="/tmp/experiment",
             )
 
+    @pytest.mark.pruned
     def test_string_experiment_directory_works_when_all_subdirectories_are_explicit(
         self,
     ):
@@ -393,6 +415,7 @@ class TestRuntimeContextStringExperimentDirectory:
 
 
 class TestRuntimeContextDataclassBehavior:
+    @pytest.mark.pruned
     def test_equal_contexts_compare_equal(
         self,
         tmp_path,
@@ -406,6 +429,7 @@ class TestRuntimeContextDataclassBehavior:
 
         assert first == second
 
+    @pytest.mark.pruned
     def test_different_contexts_compare_not_equal(
         self,
         tmp_path,
@@ -419,6 +443,7 @@ class TestRuntimeContextDataclassBehavior:
 
         assert first != second
 
+    @pytest.mark.pruned
     def test_repr_contains_derived_directories(
         self,
         tmp_path,

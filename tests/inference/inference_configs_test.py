@@ -279,6 +279,7 @@ def test_post_init_converts_paths_and_loads_dependencies(
     assert config.resolved is True
 
 
+@pytest.mark.pruned
 def test_post_init_leaves_save_path_none(
     monkeypatch,
     tmp_path,
@@ -312,6 +313,7 @@ def test_post_init_leaves_save_path_none(
     assert config.save_path is None
 
 
+@pytest.mark.pruned
 def test_check_inference_dataset_mismatch_raises(tmp_path):
     config = make_bare_config(
         tmp_path,
@@ -351,6 +353,7 @@ def test_prepare_directory_branch_matrix(
     assert distributed.barrier_called
 
 
+@pytest.mark.pruned
 def test_prepare_directory_existing_output(tmp_path):
     output = tmp_path / "output"
     output.mkdir()
@@ -469,6 +472,7 @@ def test_load_module_missing_default_checkpoint(tmp_path):
         config.load_module()
 
 
+@pytest.mark.pruned
 def test_load_module_missing_named_checkpoint(tmp_path):
     config = make_bare_config(tmp_path)
     config.checkpoint_name = "epoch_10.pt"
@@ -479,6 +483,7 @@ def test_load_module_missing_named_checkpoint(tmp_path):
     assert "epoch_10.pt" in str(error.value)
 
 
+@pytest.mark.pruned
 def test_load_module_missing_required_keys(tmp_path):
     checkpoint_dir = tmp_path / "checkpoints"
     checkpoint_dir.mkdir()
@@ -502,6 +507,7 @@ def test_load_module_missing_required_keys(tmp_path):
     assert "output_shape" in message
 
 
+@pytest.mark.pruned
 def test_load_module_without_loader(
     monkeypatch,
     tmp_path,
@@ -527,6 +533,7 @@ def test_load_module_without_loader(
     assert module.loaded_strict is False
 
 
+@pytest.mark.pruned
 def test_load_module_with_matching_loader(
     monkeypatch,
     tmp_path,
@@ -551,6 +558,7 @@ def test_load_module_with_matching_loader(
     assert module.loaded_state == checkpoint["module"]
 
 
+@pytest.mark.pruned
 def test_load_module_strict_false(
     monkeypatch,
     tmp_path,
@@ -592,6 +600,7 @@ def test_load_module_named_checkpoint(
     }
 
 
+@pytest.mark.pruned
 def test_load_module_dacite_receives_module_config(
     monkeypatch,
     tmp_path,
@@ -626,6 +635,7 @@ def test_load_module_dacite_receives_module_config(
     assert captured["data_class"].__name__ == "ModuleSelector"
 
 
+@pytest.mark.pruned
 def test_load_module_calls_gc_collect(
     monkeypatch,
     tmp_path,
@@ -677,6 +687,7 @@ def make_writer_config_fixture(tmp_path):
     )
 
 
+@pytest.mark.pruned
 def test_build_writer_passes_all_writer_arguments(
     monkeypatch,
     tmp_path,
@@ -713,6 +724,7 @@ def test_build_writer_passes_all_writer_arguments(
     }
 
 
+@pytest.mark.pruned
 def test_build_writer_loads_expected_preprocessor(
     monkeypatch,
     tmp_path,
@@ -743,6 +755,7 @@ def test_build_writer_loads_expected_preprocessor(
     assert captured["path"] == config.output_preprocessor_dir
 
 
+@pytest.mark.pruned
 def test_build_writer_propagates_loader_setup_error(
     monkeypatch,
     tmp_path,
@@ -777,6 +790,7 @@ def test_build_writer_propagates_loader_setup_error(
     assert writer_config.build_called is False
 
 
+@pytest.mark.pruned
 def test_build_writer_propagates_module_load_error(
     monkeypatch,
     tmp_path,
@@ -811,6 +825,7 @@ def test_build_writer_propagates_module_load_error(
     assert writer_config.build_called is False
 
 
+@pytest.mark.pruned
 def test_build_writer_propagates_postprocessor_error(
     monkeypatch,
     tmp_path,
@@ -843,6 +858,7 @@ def test_build_writer_propagates_postprocessor_error(
     assert writer_config.build_called is False
 
 
+@pytest.mark.pruned
 def test_resolve_inference_dataset_reads_train_config(
     tmp_path,
 ):
@@ -892,6 +908,7 @@ def test_check_inference_dataset_time_features_mismatch(
         config._check_inference_dataset()
 
 
+@pytest.mark.pruned
 def test_check_inference_dataset_none_features_match(
     tmp_path,
 ):
@@ -926,6 +943,7 @@ def test_check_inference_dataset_metadata_checked_before_features(
         config._check_inference_dataset()
 
 
+@pytest.mark.pruned
 def test_prepare_directory_root_creates_nested_directory(
     tmp_path,
 ):
@@ -942,6 +960,7 @@ def test_prepare_directory_root_creates_nested_directory(
     assert distributed.barrier_calls == 1
 
 
+@pytest.mark.pruned
 def test_prepare_directory_nonroot_does_not_create_directory(
     tmp_path,
 ):
@@ -958,6 +977,7 @@ def test_prepare_directory_nonroot_does_not_create_directory(
     assert distributed.barrier_calls == 1
 
 
+@pytest.mark.pruned
 def test_prepare_directory_preserves_existing_contents(
     tmp_path,
 ):
@@ -979,6 +999,7 @@ def test_prepare_directory_preserves_existing_contents(
     assert distributed.barrier_calls == 1
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     "strict",
     [True, False],
@@ -998,6 +1019,7 @@ def test_load_module_passes_requested_strict_value(
     assert module is selector.module
 
 
+@pytest.mark.pruned
 def test_load_module_propagates_state_dict_error(
     monkeypatch,
     tmp_path,
@@ -1021,6 +1043,7 @@ def test_load_module_propagates_state_dict_error(
         config.load_module()
 
 
+@pytest.mark.pruned
 def test_load_module_propagates_selector_build_error(
     monkeypatch,
     tmp_path,
@@ -1044,6 +1067,7 @@ def test_load_module_propagates_selector_build_error(
         config.load_module()
 
 
+@pytest.mark.pruned
 def test_load_module_uses_named_checkpoint_path(
     monkeypatch,
     tmp_path,
@@ -1072,6 +1096,7 @@ def test_load_module_uses_named_checkpoint_path(
     }
 
 
+@pytest.mark.pruned
 @pytest.mark.parametrize(
     ("root", "logger_present"),
     [
@@ -1117,6 +1142,7 @@ def test_build_writer_setup_arguments(
     )
 
 
+@pytest.mark.pruned
 def test_build_writer_module_receives_device(
     monkeypatch,
     tmp_path,
@@ -1144,6 +1170,7 @@ def test_build_writer_module_receives_device(
     assert module.device == distributed.device
 
 
+@pytest.mark.pruned
 def test_build_writer_propagates_loader_build_error(
     monkeypatch,
     tmp_path,
@@ -1178,6 +1205,7 @@ def test_build_writer_propagates_loader_build_error(
     assert writer_config.build_called is False
 
 
+@pytest.mark.pruned
 def test_build_writer_propagates_writer_build_error(
     monkeypatch,
     tmp_path,
@@ -1228,12 +1256,14 @@ def test_output_preprocessor_dir_defaults_to_forecast(tmp_path):
     )
 
 
+@pytest.mark.pruned
 def test_output_dir_defaults_to_inference_subdirectory(tmp_path):
     config = make_bare_config(tmp_path, save_path=None)
 
     assert config.output_dir == Path(tmp_path) / "inference"
 
 
+@pytest.mark.pruned
 def test_output_dir_uses_configured_save_path(tmp_path):
     save = tmp_path / "custom"
     config = make_bare_config(tmp_path, save_path=save)
@@ -1241,12 +1271,14 @@ def test_output_dir_uses_configured_save_path(tmp_path):
     assert config.output_dir == save
 
 
+@pytest.mark.pruned
 def test_log_dir_is_under_experiment_dir(tmp_path):
     config = make_bare_config(tmp_path)
 
     assert config.log_dir == Path(tmp_path) / "logs"
 
 
+@pytest.mark.pruned
 def test_prepare_runtime_variables_populates_runtime_context(
     monkeypatch,
     tmp_path,
@@ -1275,6 +1307,7 @@ def test_prepare_runtime_variables_populates_runtime_context(
     assert RuntimeContext.TARGET_VAR_METADATA is None
 
 
+@pytest.mark.pruned
 def test_load_train_config_reads_experiment_yaml(config_file):
     config = make_bare_config(config_file.parent)
 
@@ -1284,6 +1317,7 @@ def test_load_train_config_reads_experiment_yaml(config_file):
     assert loaded["train_loader"]["dataset_config"]["forecast"]["names"] == ["tas"]
 
 
+@pytest.mark.pruned
 def test_load_train_dataloader_config_uses_train_loader_section(
     monkeypatch,
     tmp_path,
@@ -1347,6 +1381,7 @@ def test_build_writer_rejects_incompatible_loader(
     assert writer_config.build_called is False
 
 
+@pytest.mark.pruned
 def test_build_writer_requests_spatial_mask_when_module_expects_it(
     monkeypatch,
     tmp_path,
@@ -1409,6 +1444,7 @@ def test_build_writer_logs_through_logger_on_root(
     assert "Creating writer ..." in messages
 
 
+@pytest.mark.pruned
 def test_build_writer_prints_on_root_without_logger(
     monkeypatch,
     tmp_path,

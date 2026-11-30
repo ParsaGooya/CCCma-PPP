@@ -35,6 +35,7 @@ class PositionalConfigClass:
 
 
 class TestGetErrors:
+    @pytest.mark.pruned
     def test_unregistered_name_raises_value_error(self):
         registry = Registery()
 
@@ -57,6 +58,7 @@ class TestGetErrors:
         assert "first" in message
         assert "second" in message
 
+    @pytest.mark.pruned
     def test_unregistered_lookup_does_not_modify_registry(self):
         registry = Registery()
         registry.register("example")(ExampleClass)
@@ -69,6 +71,7 @@ class TestGetErrors:
 
 
 class TestGetDataclass:
+    @pytest.mark.pruned
     def test_dictionary_builds_dataclass_instance(self):
         registry = Registery()
         registry.register("example")(ExampleDataclass)
@@ -85,6 +88,7 @@ class TestGetDataclass:
         assert result.name == "test"
         assert result.count == 3
 
+    @pytest.mark.pruned
     def test_dictionary_uses_dataclass_defaults(self):
         registry = Registery()
         registry.register("example")(ExampleDataclass)
@@ -101,6 +105,7 @@ class TestGetDataclass:
             count=1,
         )
 
+    @pytest.mark.pruned
     def test_empty_dictionary_is_forwarded_to_dacite(self):
         @dataclasses.dataclass
         class DefaultDataclass:
@@ -120,6 +125,7 @@ class TestGetDataclass:
             count=2,
         )
 
+    @pytest.mark.pruned
     def test_nested_dictionary_builds_nested_dataclass(self):
         registry = Registery()
         registry.register("nested")(DataclassWithNestedConfig)
@@ -139,6 +145,7 @@ class TestGetDataclass:
             nested=NestedConfig(enabled=True),
         )
 
+    @pytest.mark.pruned
     def test_unknown_dataclass_field_is_rejected(self):
         registry = Registery()
         registry.register("example")(ExampleDataclass)
@@ -152,6 +159,7 @@ class TestGetDataclass:
                 },
             )
 
+    @pytest.mark.pruned
     def test_missing_required_dataclass_field_is_rejected(self):
         registry = Registery()
         registry.register("example")(ExampleDataclass)
@@ -164,6 +172,7 @@ class TestGetDataclass:
                 },
             )
 
+    @pytest.mark.pruned
     def test_invalid_dataclass_field_type_is_rejected(self):
         registry = Registery()
         registry.register("example")(ExampleDataclass)
@@ -222,6 +231,7 @@ class TestGetDataclass:
 
 
 class TestGetRegularClass:
+    @pytest.mark.pruned
     def test_dictionary_is_expanded_as_keyword_arguments(self):
         registry = Registery()
         registry.register("example")(ExampleClass)
@@ -238,6 +248,7 @@ class TestGetRegularClass:
         assert result.name == "test"
         assert result.count == 4
 
+    @pytest.mark.pruned
     def test_empty_dictionary_constructs_class_without_arguments(self):
         registry = Registery()
         registry.register("example")(ExampleClass)
@@ -250,6 +261,7 @@ class TestGetRegularClass:
         assert result.name is None
         assert result.count == 1
 
+    @pytest.mark.pruned
     def test_unknown_keyword_argument_is_rejected(self):
         registry = Registery()
         registry.register("example")(ExampleClass)
@@ -265,6 +277,7 @@ class TestGetRegularClass:
                 },
             )
 
+    @pytest.mark.pruned
     def test_non_dictionary_config_is_passed_positionally(self):
         registry = Registery()
         registry.register("positional")(PositionalConfigClass)
@@ -278,6 +291,7 @@ class TestGetRegularClass:
         assert isinstance(result, PositionalConfigClass)
         assert result.config is config
 
+    @pytest.mark.pruned
     @pytest.mark.parametrize(
         "config",
         [
@@ -299,6 +313,7 @@ class TestGetRegularClass:
 
         assert result.config is config
 
+    @pytest.mark.pruned
     def test_none_is_passed_positionally(self):
         registry = Registery()
         registry.register("positional")(PositionalConfigClass)
