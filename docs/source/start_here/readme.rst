@@ -1,9 +1,9 @@
 README
 ======
-CCCma Post-Processing Package (PPP)
+Sub-seasonal to Decadal Predictions Post-Processing Package (S2D4P)
 -----------------------------------
 
-A machine learning pipeline for post-processing seasonal-to-decadal predictions produced by the Canadian Earth System Models (CanESM) at the Canadian Centre for Climate Modelling and Analysis (CCCma).
+A machine learning pipeline for post-processing sub-seasonal-to-decadal predictions produced by the Canadian Earth System Models (CanESM) at the Canadian Centre for Climate Modelling and Analysis (CCCma).
 
 The training framework supports a suite of deterministic and probabilistic models across multiple neural network architectures. Current applications include bias adjustment, ensemble boosting, and statistical downscaling.
 
@@ -13,6 +13,9 @@ Ownership and Use
 -----------------
 Developed by Parsa Gooya at the Canadian Centre for Climate Modelling and Analysis (CCCma), Environment and Climate Change Canada (ECCC).
 Contact: parsa.gooya@ec.gc.ca
+
+Quality Assurance (QA), integration testing and selective manual module verification was undertaken by Nehan Arora (nehan.arora@ec.gc.ca).
+This work was done in collaboration with Reinel Sospedra-Alfonso at Climate Modelling Research Division (CMRD), Environment and Climate Change Canada (ECCC).
 
 All rights reserved. This software and associated materials may not be used, copied, modified, distributed, or shared without prior written permission from the authors.
 

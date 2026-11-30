@@ -15,9 +15,8 @@ from S2D4P.generic.distributed import Distributed
 from S2D4P.generic.runtime import RuntimeContext
 from S2D4P.train.dataloader import TrainDataloaderConfig
 from S2D4P.train.train_configs import set_seed
-from S2D4P.generic import registry_imports  # noqa: F401
 
-
+from S2D4P.generic import registry_imports
 @dataclasses.dataclass
 class InferenceConfig:
     """

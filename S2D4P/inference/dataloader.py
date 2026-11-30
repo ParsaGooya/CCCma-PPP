@@ -36,9 +36,6 @@ class BatchData(BatchDataABC):
     share_spatial_mask : bool
         Whether to reduce the validity mask across the batch dimension and reuse
         it as a shared mask.
-    input_mask : torch.Tensor | None
-        Validity mask derived from the input tensor when spatial masking is
-        requested.
     """
 
     input: torch.Tensor
@@ -46,6 +43,7 @@ class BatchData(BatchDataABC):
     metadata: list[dict] | None = None
     return_spatial_mask: bool = False
     share_spatial_mask: bool = False
+    
     input_mask: torch.Tensor | None = dataclasses.field(
         init=False,
         default=None,
@@ -126,8 +124,6 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
     share_spatial_mask : bool
         Whether spatial validity masks are reduced across the batch dimension and
         shared between batches.
-    time_features : AddedTimeFeatures | None
-        Temporal feature configuration inherited from the training data loader.
     """
 
     dataset: InferenceDatasetConfig | None = None
@@ -139,7 +135,7 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
     load: bool = False
     share_spatial_mask: bool = False
 
-    time_features: AddedTimeFeatures | None = dataclasses.field(
+    time_features: AddedTimeFeatures | list | None = dataclasses.field(
         init=False,
         default=None,
     )
@@ -161,7 +157,7 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
             _ = self._inference_times
 
         self.inference_years_slice = (
-            slice(*[str(item) for item in self.inference_years_slice])
+            self._to_year_slice(self.inference_years_slice)
             if self.inference_years_slice is not None
             else None
         )
@@ -239,7 +235,10 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
         Any
             Initialization times available from the inference dataset configuration.
         """
-        self._check_config()
+        if self.dataset_config is None:
+            raise RuntimeError("dataset config must be provided or read from train configs " 
+            "via read_configs_from_train method.")
+    
         return self.dataset_config.available_times
 
     def _input_preprocessor_exists(self, load_dir: Path | str = None):
@@ -285,6 +284,9 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
 
         for path in preprocessor_to_check:
             exists.append(path.exists())
+
+        if not preprocessor_to_check:
+            return False
 
         return all(exists)
 
