@@ -9,6 +9,7 @@ from typing import ClassVar
 import dataclasses
 from S2D4P.generic.runtime import RuntimeContext
 
+
 class moduleConfigABC(abc.ABC):
     """
     Abstract base class for model module configurations.
@@ -87,12 +88,13 @@ class moduleABC(nn.Module, abc.ABC):
         super().__init__()
 
     @final
-    def model_setup(self, 
-                config: moduleConfigABC,
-                input_shape: np.ndarray,
-                output_shape: np.ndarray | None = None,
-                added_features_dim: int = None,
-        ):
+    def model_setup(
+        self,
+        config: moduleConfigABC,
+        input_shape: np.ndarray,
+        output_shape: np.ndarray | None = None,
+        added_features_dim: int = None,
+    ):
 
         self.config = config
         self.architecture_config = config.architecture_config
@@ -125,7 +127,7 @@ class moduleABC(nn.Module, abc.ABC):
                 raise RuntimeError(
                     f"the requested output shape ({output_shape}) does not match the loaded module : {self.config.checkpoint_config.checkpoint_output_shape}"
                 )
-            
+
         self.input_shape = input_shape
         self.output_shape = output_shape
         self.added_features_dim = added_features_dim
@@ -227,7 +229,7 @@ class moduleABC(nn.Module, abc.ABC):
         """
         if load_path is None:
             return
-        
+
         if not Path(load_path).exists():
             raise FileNotFoundError(f"Checkpoint not found: {load_path}")
 

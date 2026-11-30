@@ -49,7 +49,7 @@ class BatchData(BatchDataABC):
     metadata: list[dict] | None = None
     return_spatial_mask: bool = False
     share_spatial_mask: bool = True
-    
+
     input_mask: torch.Tensor | None = dataclasses.field(
         init=False,
         default=None,
@@ -182,7 +182,7 @@ class TrainDataloaderConfig(DataloaderConfigABC):
         if self.train_years_slice is None:
             self.train_times = self.available_times
         else:
-            self.train_years_slice = self._to_year_slice(self.train_years_slice) 
+            self.train_years_slice = self._to_year_slice(self.train_years_slice)
 
             self.train_times = self.select_requested_times(
                 requested_slice=self.train_years_slice,

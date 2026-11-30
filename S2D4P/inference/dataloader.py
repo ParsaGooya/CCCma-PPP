@@ -43,7 +43,7 @@ class BatchData(BatchDataABC):
     metadata: list[dict] | None = None
     return_spatial_mask: bool = False
     share_spatial_mask: bool = False
-    
+
     input_mask: torch.Tensor | None = dataclasses.field(
         init=False,
         default=None,
@@ -236,9 +236,11 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
             Initialization times available from the inference dataset configuration.
         """
         if self.dataset_config is None:
-            raise RuntimeError("dataset config must be provided or read from train configs " 
-            "via read_configs_from_train method.")
-    
+            raise RuntimeError(
+                "dataset config must be provided or read from train configs "
+                "via read_configs_from_train method."
+            )
+
         return self.dataset_config.available_times
 
     def _input_preprocessor_exists(self, load_dir: Path | str = None):
