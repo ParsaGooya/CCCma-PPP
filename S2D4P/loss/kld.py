@@ -43,13 +43,19 @@ class BetaAnnealing:
 
         Raises
         ------
-        AssertionError
+        ValueError
             If ``beta_min`` is negative.
         """
         self.built = False
-        assert self.beta_min >= 0
-        if self.num_epoch_to_warmup == 0:
-            self.num_epochs_to_hold = 0
+        if self.beta_min < 0:
+            raise ValueError(f"beta_min must be non-negative, got {self.beta_min}.")
+        
+        if self.beta < self.beta_min:
+            raise ValueError("beta must be >= beta_min.")
+
+        if self.num_epoch_to_warmup == 0 and self.num_epochs_to_hold > 0:
+            raise ValueError("num_epochs_to_hold requires num_epoch_to_warmup > 0.")
+
 
     def build(self, num_batches):
         """
@@ -70,9 +76,6 @@ class BetaAnnealing:
             self.range_epochs = (
                 self.num_epoch_to_warmup + self.num_epochs_to_hold
             ) * self.num_batches
-
-        if self.range_epochs == 0:
-            self.range_epochs = 1e-20
 
         self.built = True
 
@@ -100,6 +103,9 @@ class BetaAnnealing:
             If the annealing schedule has not been initialized with ``build``.
         """
         assert self.built, "make sure beta finder has been built."
+
+        if self.range_epochs == 0:
+            return self.beta
 
         if self.num_epochs_to_hold == 0:
             return self.beta_min + (self.beta - self.beta_min) * min(
@@ -138,8 +144,10 @@ class KLD(lossABC):
             Reduction applied to the calculated divergence.
         """
         super().__init__()
+        
+        if reduction not in Reduction:
+            raise ValueError(f"Unsupported reduction for KLD: {reduction!r}.")
         self.reduction = reduction
-        self._has_prior_flow = False
 
     def forward(
         self,
@@ -147,7 +155,7 @@ class KLD(lossABC):
         log_var: torch.Tensor,
         cond_mu: torch.Tensor | None = None,
         cond_log_var: torch.Tensor | None = None,
-        prior_flow: NormalizedFlowModel = None,
+        prior_flow: NormalizedFlowModel | None = None,
         print_loss=False,
     ) -> torch.Tensor:
         """
@@ -181,19 +189,23 @@ class KLD(lossABC):
 
         Raises
         ------
-        AssertionError
+        ValueError
             If posterior mean and log-variance shapes differ, or if both conditional
             prior parameters are provided with incompatible shapes.
         """
-        if prior_flow is not None:
-            self._has_prior_flow = True
 
-        assert mu.shape == log_var.shape
+        if mu.shape != log_var.shape:
+            raise ValueError("mu and log_var must have the same shape.")
+
         var = torch.exp(log_var) + 1e-4
+
+        if (cond_mu is None) != (cond_log_var is None):
+            raise ValueError("cond_mu and cond_log_var must be provided together.")
 
         if prior_flow is None:
             if all([cond_mu is not None, cond_log_var is not None]):
-                assert cond_mu.shape == cond_log_var.shape
+                if cond_mu.shape != cond_log_var.shape:
+                    raise ValueError("cond_mu and cond_log_var must have the same shape.")
                 cond_var = torch.exp(cond_log_var) + 1e-4
                 KLD = kl_divergence(
                     Normal(mu, torch.sqrt(var)), Normal(cond_mu, torch.sqrt(cond_var))
@@ -210,7 +222,7 @@ class KLD(lossABC):
             base_dist = Normal(torch.zeros_like(mu), torch.ones_like(log_var))
 
             posterior_samples = self.sample(
-                mu, torch.sqrt(var), sample_size=prior_flow.flow_sample_size
+                mu, log_var, sample_size=prior_flow.flow_sample_size
             )
             posterior_logprob = (
                 Normal(mu, torch.sqrt(var))
@@ -247,13 +259,13 @@ class KLD(lossABC):
             )
             KLD = (posterior_logprob - prior_logprob - log_det).mean()
 
-        KLD = self._aggregate(KLD)
+        KLD = self._aggregate(KLD, use_flow=prior_flow is not None)
         if print_loss:
             self._print_loss(KLD)
 
         return KLD
 
-    def _aggregate(self, loss):
+    def _aggregate(self, loss, use_flow: bool):
         """
         Reduce the Kullback-Leibler divergence.
 
@@ -270,7 +282,7 @@ class KLD(lossABC):
         torch.Tensor
             Reduced nonnegative divergence value.
         """
-        if not self._has_prior_flow:
+        if not use_flow:
             if self.reduction == "mean":
                 KLD = loss.mean()
             if self.reduction == "sum":
