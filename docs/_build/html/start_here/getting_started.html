@@ -426,7 +426,7 @@
 <span class="nt">save_checkpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 
 <span class="nt">train_loader</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">dataset_config</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">dataset</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">model</span><span class="p">:</span>
 <span class="w">      </span><span class="c1"># ModelDataConfig arguments</span>
 <span class="w">    </span><span class="nt">observation</span><span class="p">:</span>
@@ -440,7 +440,11 @@
 
 <span class="nt">module</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deterministic</span>
-<span class="w">  </span><span class="c1"># Module-specific configuration</span>
+<span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">config</span><span class="p p-Indicator">:</span>
+<span class="w">   </span><span class="c1"># Model-specific configuration</span>
+<span class="w">     </span><span class="nt">Architecture</span><span class="p">:</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">UNet</span>
+<span class="w">       </span><span class="c1"># Architecture-specific configuration</span>
 
 <span class="nt">losspipeline</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># LosspipelineConfig arguments</span>
@@ -609,7 +613,7 @@
 |       |-- Lead-time selection
 |       `-- Conditioning method
 |-- Predictor configuration
-|   `-- Module-specific inference settings
+|   `-- Model-specific inference settings
 `-- Additional inference settings
 </pre></div>
 </div>

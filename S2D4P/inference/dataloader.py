@@ -362,7 +362,7 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
         """
         if not self._setup:
             raise RuntimeError(
-                "Dataloader has to be setup for distributed training first by calling .setup_distributed()"
+                "Dataloader has to be set up for inference first by calling .setup_distributed()"
             )
 
         inference_dataset = self.dataset_config.build_dataset(
