@@ -150,10 +150,9 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
         later with ``read_configs_from_train``.
         """
         super().__init__()
-        self.train_dataset_config = None
-        self.dataset_config = self.dataset
+        self.train_dataset = None
 
-        if self.dataset_config is not None:
+        if self.dataset is not None:
             _ = self._inference_times
 
         self.inference_years_slice = (
@@ -172,7 +171,7 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
             If the inference dataset configuration or training-derived temporal
             feature configuration is unavailable.
         """
-        if self.dataset_config is None:
+        if self.dataset is None:
             raise RuntimeError(
                 "dataset config must be provided or read from train configs "
                 "via read_configs_from_train method."
@@ -201,11 +200,11 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
         if self.time_features is None:
             self.time_features = copy.deepcopy(train_dataloader_config.time_features)
 
-        if self.dataset_config is None:
-            self.dataset_config = _from_train(train_dataloader_config.dataset_config)
+        if self.dataset is None:
+            self.dataset = _from_train(train_dataloader_config.dataset)
 
         _ = self._inference_times
-        self.train_dataset_config = train_dataloader_config.dataset_config
+        self.train_dataset = train_dataloader_config.dataset
 
     @property
     def _inference_times(self):
@@ -235,11 +234,11 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
         Any
             Initialization times available from the inference dataset configuration.
         """
-        if self.dataset_config is None:
+        if self.dataset is None:
             raise RuntimeError("dataset config must be provided or read from train configs " 
             "via read_configs_from_train method.")
     
-        return self.dataset_config.available_times
+        return self.dataset.available_times
 
     def _input_preprocessor_exists(self, load_dir: Path | str = None):
         """
@@ -268,15 +267,15 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
         else:
             load_dir = Path(load_dir)
 
-        if self.dataset_config.forecast is not None:
-            preprocessor_name = self.dataset_config.forecast.preprocessing_pipeline.name
+        if self.dataset.forecast is not None:
+            preprocessor_name = self.dataset.forecast.preprocessing_pipeline.name
             preprocessor_to_check.append(
                 load_dir / f"{preprocessor_name}_preprocessing_pipeline.joblib"
             )
 
-        if self.dataset_config.condition is not None:
+        if self.dataset.condition is not None:
             preprocessor_name = (
-                self.dataset_config.condition.preprocessing_pipeline.name
+                self.dataset.condition.preprocessing_pipeline.name
             )
             preprocessor_to_check.append(
                 load_dir / f"{preprocessor_name}_preprocessing_pipeline.joblib"
@@ -321,7 +320,7 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
 
         if not self._input_preprocessor_exists(load_path):
             if distributed.is_root():
-                train_loader_config.dataset_config.fit_preprocessors(
+                train_loader_config.dataset.fit_preprocessors(
                     train_loader_config.train_times,
                     save=True,
                     save_path=load_path,
@@ -329,7 +328,7 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
 
         distributed.barrier()
 
-        self.dataset_config.load_fitted_preprocessors(load_dir=load_path)
+        self.dataset.load_fitted_preprocessors(load_dir=load_path)
 
         if distributed.distributed:
             self.pin_memory = True
@@ -365,7 +364,7 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
                 "Dataloader has to be set up for inference first by calling .setup_distributed()"
             )
 
-        inference_dataset = self.dataset_config.build_dataset(
+        inference_dataset = self.dataset.build_dataset(
             times=self._inference_times,
             time_features=self.time_features,
             return_metadata=True,
@@ -394,7 +393,7 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
             operations, and neural-network dimensions.
         """
         self._check_config()
-        return self.dataset_config.ds_operator.get_input_var_metadata()
+        return self.dataset.ds_operator.get_input_var_metadata()
 
     @property
     def target_var_metadata(self):
@@ -416,12 +415,12 @@ class InferenceDataloaderConfig(DataloaderConfigABC):
             If the training dataset configuration has not been supplied through
             ``read_configs_from_train``.
         """
-        if self.train_dataset_config is None:
+        if self.train_dataset is None:
             raise RuntimeError(
                 "output variables metadata cannot be read unless train dataloader "
                 "is available. Hint: run read_configs_from_train(TrainDatasetConfig, ...)."
             )
-        return self.train_dataset_config.ds_operator.get_target_var_metadata()
+        return self.train_dataset.ds_operator.get_target_var_metadata()
 
 
 def collate_batch(

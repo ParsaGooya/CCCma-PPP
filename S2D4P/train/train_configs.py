@@ -149,7 +149,7 @@ class TrainConfig:
                 )
 
         if self.module.type.lower() in ["deterministic", "default"]:
-            if self.train_loader.dataset_config.reference is None:
+            if self.train_loader.dataset.reference is None:
                 raise ValueError(
                     "with determisitic models reference data must be specified."
                 )
@@ -159,8 +159,8 @@ class TrainConfig:
                 )
         else:
             if (
-                self.train_loader.dataset_config.condition_method is None
-                and self.train_loader.dataset_config.reference is None
+                self.train_loader.dataset.condition_method is None
+                and self.train_loader.dataset.reference is None
             ):
                 raise ValueError(
                     "with generative models you must specify condition method if not bias correcting to a target!"

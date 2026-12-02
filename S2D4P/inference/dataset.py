@@ -335,7 +335,7 @@ class InferenceDataset(DatasetABC):
 
 
 def _from_train(
-    train_dataset_config: TrainDatasetConfig,
+    train_dataset: TrainDatasetConfig,
 ) -> "InferenceDatasetConfig":
     """
     Derive an inference dataset configuration from a training configuration.
@@ -346,7 +346,7 @@ def _from_train(
 
     Parameters
     ----------
-    train_dataset_config : TrainDatasetConfig
+    train_dataset : TrainDatasetConfig
         Training dataset configuration from which inference settings are derived.
 
     Returns
@@ -362,26 +362,26 @@ def _from_train(
     """
 
     kwargs = {
-        "condition_method": train_dataset_config.condition_method,
-        "lead_times": copy.deepcopy(train_dataset_config.lead_times),
+        "condition_method": train_dataset.condition_method,
+        "lead_times": copy.deepcopy(train_dataset.lead_times),
     }
 
-    train_has_reference = train_dataset_config.reference is not None
-    train_has_condition = train_dataset_config.effective_condition is not None
+    train_has_reference = train_dataset.reference is not None
+    train_has_condition = train_dataset.effective_condition is not None
     train_condition_from_forecast = (
-        train_dataset_config._using_forecast_data_as_condition
+        train_dataset._using_forecast_data_as_condition
     )
 
     if train_has_reference and not train_has_condition:
-        kwargs["forecast"] = copy.deepcopy(train_dataset_config.forecast)
+        kwargs["forecast"] = copy.deepcopy(train_dataset.forecast)
 
     elif train_condition_from_forecast:
-        kwargs["forecast"] = copy.deepcopy(train_dataset_config.forecast)
+        kwargs["forecast"] = copy.deepcopy(train_dataset.forecast)
 
     elif train_has_condition:
         if train_has_reference:
-            kwargs["forecast"] = copy.deepcopy(train_dataset_config.forecast)
-        kwargs["condition"] = copy.deepcopy(train_dataset_config.condition)
+            kwargs["forecast"] = copy.deepcopy(train_dataset.forecast)
+        kwargs["condition"] = copy.deepcopy(train_dataset.condition)
 
     else:
         raise ValueError(
