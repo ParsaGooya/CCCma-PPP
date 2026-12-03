@@ -1,9 +1,9 @@
 experiment_dir: /space/hall7/sitestore/eccc/crd/cccma/users/rna002/output/S2D4P_tests/test9
-max_epochs: 1
+max_epochs: 2
 train_loader:
   dataset:
     forecast:
-      paths: /fs/site7/eccc/crd/cccma/users/rna002/output/inference_test_data
+      paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/forecast_data/datetime
       names: [tas]
       preprocessing_pipeline:
         preprocessors_list:

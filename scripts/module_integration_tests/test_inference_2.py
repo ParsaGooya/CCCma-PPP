@@ -62,6 +62,7 @@ def train(case_dir):
     config["experiment_dir"] = str((case_dir / "model").resolve())
 
     write_yaml(config, case_dir / "config.yaml")
+    print(config["train_loader"]["train_years_slice"])
     train_main(str(case_dir / "config.yaml"))
 
 

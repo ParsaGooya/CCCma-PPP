@@ -14,7 +14,7 @@ inference_loader:
   dataset:
     forecast:
       paths: /fs/site7/eccc/crd/cccma/users/rna002/output/inference_test_data
-      names: [tas]
+      names: [tas] # Change to tas_std
       preprocessing_pipeline:
         preprocessors_list:
           - name: anomalies
@@ -36,12 +36,12 @@ inference_loader:
               frequency: month
       concat_dim: time
 
-    condition_method: ensemble_mean
+    condition_method: static
 
     condition:
       paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/dummy_mask
       names:
-        - tas
+        - tas # Change to tas_std
       preprocessing_pipeline:
         preprocessors_list:
           - name: flattener
