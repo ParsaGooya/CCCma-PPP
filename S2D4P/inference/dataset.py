@@ -108,7 +108,10 @@ class InferenceDatasetConfig(DatasetConfigABC):
             sources.
         """
         time_coords = list()
-        if self.condition is not None:
+        if (
+            self.condition is not None and 
+            self.effective_condition_method != "static"
+        ):
             time_coords.append(
                 self.condition.coords[self.init_time_dim].to_index(),
             )

@@ -216,6 +216,11 @@ class DatasetConfigABC(abc.ABC):
                 "For a PPP dataset to create an input, either forecast or "
                 "condition data must be provided."
             )
+        elif any([self.forecast is None, self.condition is None]):
+            if self.effective_condition_method == 'static':
+                raise ValueError(
+                    "For static conditioning, both condition and forecast data must be provided."
+                )
         return self
 
     @final
