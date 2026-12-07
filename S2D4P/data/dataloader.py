@@ -149,7 +149,7 @@ class DataloaderConfigABC(abc.ABC):
         pass
 
     @final
-    def _to_year_slice(years: Sequence):
+    def _to_year_slice(self, years: Sequence):
         if years is None:
             return None
         if len(years) != 2:

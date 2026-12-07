@@ -66,7 +66,7 @@ def keep_sources(dataset, sources):
 
 def train(sources, case_dir):
     config = read_yaml(TRAIN_CONFIG)
-    config.pop("resume_dir", None)
+    # config.pop("resume_dir", None)
     config["experiment_dir"] = str((case_dir / "model").resolve())
 
     dataset = config["train_loader"]["dataset"]
