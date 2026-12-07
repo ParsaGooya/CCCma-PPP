@@ -1650,11 +1650,11 @@ def test_loader_properties_reflect_updated_dataset_values():
 
 
 def test_to_year_slice_none():
-    assert DataloaderConfigABC._to_year_slice(None) is None
+    assert ConcreteDataloaderConfig()._to_year_slice(None) is None
 
 
 def test_to_year_slice_converts_values():
-    result = DataloaderConfigABC._to_year_slice(
+    result = ConcreteDataloaderConfig()._to_year_slice(
         [
             "2001",
             2003,
@@ -1666,7 +1666,7 @@ def test_to_year_slice_converts_values():
 
 
 def test_to_year_slice_preserves_none_bounds():
-    result = DataloaderConfigABC._to_year_slice(
+    result = ConcreteDataloaderConfig()._to_year_slice(
         [
             None,
             "2003",
@@ -1690,7 +1690,7 @@ def test_to_year_slice_requires_two_items(years):
         ValueError,
         match="must have 2 items",
     ):
-        DataloaderConfigABC._to_year_slice(years)
+        ConcreteDataloaderConfig()._to_year_slice(years)
 
 
 def test_local_loader_default_shuffle_false_when_world_size_not_one():

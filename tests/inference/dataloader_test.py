@@ -100,7 +100,7 @@ class DummyTrainDatasetConfig:
 
 class DummyTrainLoader:
     def __init__(self):
-        self.dataset_config = DummyTrainDatasetConfig()
+        self.dataset = DummyTrainDatasetConfig()
         self.time_features = ["year", "lead_time"]
 
 
@@ -139,7 +139,7 @@ class FakeDataloader:
 
 
 @pytest.fixture
-def dataset_config():
+def dataset():
     return DummyDatasetConfig()
 
 
@@ -403,20 +403,20 @@ def make_loader_config(
     **kwargs,
 ):
     config = InferenceDataloaderConfig(
-        dataset=None,
+        dataset=dataset,
         **kwargs,
     )
-    config.dataset_config = dataset
+    config.dataset = dataset
     config.time_features = time_features
     return config
 
 
-def test_init_without_dataset_config():
+def test_init_without_dataset():
     config = make_loader_config()
 
     assert config.dataset is None
     assert config._setup is False
-    assert config.train_dataset_config is None
+    assert config.train_dataset is None
 
 
 def test_init_workers_zero_removes_prefetch():
@@ -429,10 +429,10 @@ def test_init_workers_zero_removes_prefetch():
 
 
 def test_init_workers_positive_preserves_prefetch(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         num_data_workers=2,
         prefetch_factor=8,
     )
@@ -447,14 +447,14 @@ def test_available_times_requires_config():
         _ = config.available_times
 
 
-def test_available_times(dataset_config):
+def test_available_times(dataset):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     np.testing.assert_array_equal(
         config.available_times,
-        dataset_config.available_times,
+        dataset.available_times,
     )
 
 
@@ -465,32 +465,32 @@ def test_input_metadata_requires_config():
         _ = config.input_var_metadata
 
 
-def test_input_metadata(dataset_config):
+def test_input_metadata(dataset):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     assert config.input_var_metadata == {"tas": {}}
-    assert dataset_config.ds_operator.input_calls == 1
+    assert dataset.ds_operator.input_calls == 1
 
 
 def test_target_metadata_requires_train_config(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     with pytest.raises(RuntimeError):
         _ = config.target_var_metadata
 
 
-def test_target_metadata_success(dataset_config):
+def test_target_metadata_success(dataset):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
     train_config = DummyTrainDatasetConfig()
-    config.train_dataset_config = train_config
+    config.train_dataset = train_config
 
     assert config.target_var_metadata == {"obs": {}}
     assert train_config.ds_operator.target_calls == 1
@@ -516,17 +516,17 @@ def test_target_metadata_success(dataset_config):
     ],
 )
 def test_input_preprocessor_exists_matrix(
-    dataset_config,
+    dataset,
     tmp_path,
     model_name,
     condition_name,
     existing,
     expected,
 ):
-    dataset_config.forecast = (
+    dataset.forecast = (
         DummyDataSource(model_name) if model_name is not None else None
     )
-    dataset_config.condition = (
+    dataset.condition = (
         DummyDataSource(condition_name) if condition_name is not None else None
     )
 
@@ -534,7 +534,7 @@ def test_input_preprocessor_exists_matrix(
         (tmp_path / f"{name}_preprocessing_pipeline.joblib").touch()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     assert config._input_preprocessor_exists(tmp_path) is expected
@@ -550,15 +550,15 @@ def test_input_preprocessor_exists_requires_config(
 
 
 def test_input_preprocessor_exists_default_directory(
-    dataset_config,
+    dataset,
     monkeypatch,
     tmp_path,
 ):
     directory = tmp_path / "preprocessing_pipeline"
     directory.mkdir()
 
-    dataset_config.forecast = DummyDataSource("forecast")
-    dataset_config.condition = None
+    dataset.forecast = DummyDataSource("forecast")
+    dataset.condition = None
 
     (directory / "forecast_preprocessing_pipeline.joblib").touch()
 
@@ -570,7 +570,7 @@ def test_input_preprocessor_exists_default_directory(
     )
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     assert config._input_preprocessor_exists() is True
@@ -587,11 +587,11 @@ def test_setup_distributed_requires_config():
 
 
 def test_setup_existing_preprocessors_skips_fit(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     monkeypatch.setattr(
@@ -608,15 +608,15 @@ def test_setup_existing_preprocessors_skips_fit(
         distributed,
     )
 
-    assert train_loader.dataset_config.fit_called is False
-    assert dataset_config.load_called is True
+    assert train_loader.dataset.fit_called is False
+    assert dataset.load_called is True
 
 
 def test_build_loader_requires_setup(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     with pytest.raises(RuntimeError):
@@ -646,10 +646,10 @@ def test_check_config_rejects_missing_dataset_first():
 
 
 def test_check_config_rejects_missing_time_features(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=None,
     )
 
@@ -661,10 +661,10 @@ def test_check_config_rejects_missing_time_features(
 
 
 def test_check_config_accepts_empty_time_features(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -672,10 +672,10 @@ def test_check_config_accepts_empty_time_features(
 
 
 def test_check_config_accepts_nonempty_time_features(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=("year",),
     )
 
@@ -688,21 +688,21 @@ def test_post_init_without_dataset_does_not_read_years():
     )
 
     assert config.dataset is None
-    assert config.train_dataset_config is None
+    assert config.train_dataset is None
     assert config._setup is False
 
 
 def test_post_init_with_dataset_requires_time_features(
-    dataset_config,
+    dataset,
 ):
     make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
 
 def test_post_init_with_dataset_and_preseeded_features(
     monkeypatch,
-    dataset_config,
+    dataset,
 ):
     original_post_init = InferenceDataloaderConfig.__post_init__
 
@@ -717,10 +717,10 @@ def test_post_init_with_dataset_and_preseeded_features(
     )
 
     config = InferenceDataloaderConfig(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
-    assert config.dataset_config is dataset_config
+    assert config.dataset is dataset
     assert config.time_features == ()
 
 
@@ -922,10 +922,10 @@ def test_collate_passes_mask_options():
 
 
 def test_available_times_rejects_missing_features(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=None,
     )
 
@@ -933,26 +933,26 @@ def test_available_times_rejects_missing_features(
 
 
 def test_available_times_returns_dataset_values(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     np.testing.assert_array_equal(
         config.available_times,
-        dataset_config.available_times,
+        dataset.available_times,
     )
 
 
 def test_read_configs_copies_time_features_when_missing(
-    dataset_config,
+    dataset,
 ):
     train_loader = DummyTrainLoader()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=None,
     )
 
@@ -963,13 +963,13 @@ def test_read_configs_copies_time_features_when_missing(
 
 
 def test_read_configs_preserves_existing_time_features(
-    dataset_config,
+    dataset,
 ):
     train_loader = DummyTrainLoader()
 
     existing = ["month_sin"]
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=existing,
     )
 
@@ -979,7 +979,7 @@ def test_read_configs_preserves_existing_time_features(
     assert config.time_features == ["month_sin"]
 
 
-def test_read_configs_builds_missing_dataset_config(
+def test_read_configs_builds_missing_dataset(
     monkeypatch,
 ):
     train_loader = DummyTrainLoader()
@@ -1003,14 +1003,14 @@ def test_read_configs_builds_missing_dataset_config(
 
     config.read_configs_from_train(train_loader)
 
-    assert calls == [train_loader.dataset_config]
-    assert config.dataset_config is converted
-    assert config.train_dataset_config is train_loader.dataset_config
+    assert calls == [train_loader.dataset]
+    assert config.dataset is converted
+    assert config.train_dataset is train_loader.dataset
 
 
-def test_read_configs_preserves_existing_dataset_config(
+def test_read_configs_preserves_existing_dataset(
     monkeypatch,
-    dataset_config,
+    dataset,
 ):
     train_loader = DummyTrainLoader()
 
@@ -1023,40 +1023,40 @@ def test_read_configs_preserves_existing_dataset_config(
     )
 
     config = make_loader_config(
-        dataset=None,
+        dataset=dataset,
         time_features=None,
     )
-    config.dataset_config = dataset_config
+    config.dataset = dataset
 
     config.read_configs_from_train(train_loader)
 
-    assert config.dataset_config is dataset_config
+    assert config.dataset is dataset
 
 
 def test_read_configs_always_records_train_dataset(
-    dataset_config,
+    dataset,
 ):
     train_loader = DummyTrainLoader()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     config.read_configs_from_train(train_loader)
 
-    assert config.train_dataset_config is train_loader.dataset_config
+    assert config.train_dataset is train_loader.dataset
 
 
 def test_input_preprocessor_exists_no_sources(
-    dataset_config,
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = None
-    dataset_config.condition = None
+    dataset.forecast = None
+    dataset.condition = None
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1064,16 +1064,16 @@ def test_input_preprocessor_exists_no_sources(
 
 
 def test_input_preprocessor_exists_model_only_true(
-    dataset_config,
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = DummyDataSource("model")
-    dataset_config.condition = None
+    dataset.forecast = DummyDataSource("model")
+    dataset.condition = None
 
     (tmp_path / "model_preprocessing_pipeline.joblib").touch()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1081,14 +1081,14 @@ def test_input_preprocessor_exists_model_only_true(
 
 
 def test_input_preprocessor_exists_model_only_false(
-    dataset_config,
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = DummyDataSource("model")
-    dataset_config.condition = None
+    dataset.forecast = DummyDataSource("model")
+    dataset.condition = None
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1096,16 +1096,16 @@ def test_input_preprocessor_exists_model_only_false(
 
 
 def test_input_preprocessor_exists_condition_only_true(
-    dataset_config,
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = None
-    dataset_config.condition = DummyDataSource("condition")
+    dataset.forecast = None
+    dataset.condition = DummyDataSource("condition")
 
     (tmp_path / "condition_preprocessing_pipeline.joblib").touch()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1113,14 +1113,14 @@ def test_input_preprocessor_exists_condition_only_true(
 
 
 def test_input_preprocessor_exists_condition_only_false(
-    dataset_config,
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = None
-    dataset_config.condition = DummyDataSource("condition")
+    dataset.forecast = None
+    dataset.condition = DummyDataSource("condition")
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1128,17 +1128,17 @@ def test_input_preprocessor_exists_condition_only_false(
 
 
 def test_input_preprocessor_exists_both_true(
-    dataset_config,
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = DummyDataSource("model")
-    dataset_config.condition = DummyDataSource("condition")
+    dataset.forecast = DummyDataSource("model")
+    dataset.condition = DummyDataSource("condition")
 
     (tmp_path / "model_preprocessing_pipeline.joblib").touch()
     (tmp_path / "condition_preprocessing_pipeline.joblib").touch()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1154,13 +1154,13 @@ def test_input_preprocessor_exists_both_true(
     ],
 )
 def test_input_preprocessor_exists_both_partial(
-    dataset_config,
+    dataset,
     tmp_path,
     model_exists,
     condition_exists,
 ):
-    dataset_config.forecast = DummyDataSource("model")
-    dataset_config.condition = DummyDataSource("condition")
+    dataset.forecast = DummyDataSource("model")
+    dataset.condition = DummyDataSource("condition")
 
     if model_exists:
         (tmp_path / "model_preprocessing_pipeline.joblib").touch()
@@ -1169,7 +1169,7 @@ def test_input_preprocessor_exists_both_partial(
         (tmp_path / "condition_preprocessing_pipeline.joblib").touch()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1177,11 +1177,11 @@ def test_input_preprocessor_exists_both_partial(
 
 
 def test_setup_distributed_missing_preprocessors_nonroot_skips_fit(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1204,17 +1204,17 @@ def test_setup_distributed_missing_preprocessors_nonroot_skips_fit(
         distributed,
     )
 
-    assert train_loader.dataset_config.fit_called is False
+    assert train_loader.dataset.fit_called is False
     assert distributed.barrier_calls == 1
-    assert dataset_config.load_called is True
+    assert dataset.load_called is True
 
 
 def test_setup_distributed_existing_preprocessors_root_skips_fit(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1235,15 +1235,15 @@ def test_setup_distributed_existing_preprocessors_root_skips_fit(
         distributed,
     )
 
-    assert train_loader.dataset_config.fit_called is False
+    assert train_loader.dataset.fit_called is False
 
 
 def test_setup_distributed_enables_pin_memory(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1267,11 +1267,11 @@ def test_setup_distributed_enables_pin_memory(
 
 
 def test_setup_distributed_leaves_pin_memory_default(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
     original_pin_memory = config.pin_memory
@@ -1296,11 +1296,11 @@ def test_setup_distributed_leaves_pin_memory_default(
 
 
 def test_setup_distributed_records_rank_and_world_size(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1327,27 +1327,27 @@ def test_setup_distributed_records_rank_and_world_size(
 
 
 def test_input_metadata_calls_operator_each_time(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     assert config.input_var_metadata == {"tas": {}}
     assert config.input_var_metadata == {"tas": {}}
-    assert dataset_config.ds_operator.input_calls == 2
+    assert dataset.ds_operator.input_calls == 2
 
 
 def test_target_metadata_calls_train_operator_each_time(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
     train_config = DummyTrainDatasetConfig()
-    config.train_dataset_config = train_config
+    config.train_dataset = train_config
 
     assert config.target_var_metadata == {"obs": {}}
     assert config.target_var_metadata == {"obs": {}}

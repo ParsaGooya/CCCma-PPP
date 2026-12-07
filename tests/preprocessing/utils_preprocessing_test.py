@@ -2098,11 +2098,11 @@ def test_flattener_save_uses_runtime_directory_and_default_name(
             ],
         },
     )
-
     monkeypatch.setattr(
         RuntimeContext,
         "GLOBAL_EXP_DIR",
         tmp_path,
+        raising=False,
     )
 
     dump = Mock()

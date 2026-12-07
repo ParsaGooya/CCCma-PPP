@@ -41,6 +41,7 @@ class DummyTrainLoader:
         self.dataset_config.reference = DummyObservation()
         self.dataset_config.model = DummyObservation()
         self.dataset_config.condition_method = "x"
+        self.dataset = self.dataset_config
 
         self.input_var_metadata = {
             "NN_dims": [10, 10, 10, 10],

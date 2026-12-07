@@ -1104,21 +1104,23 @@ def test_constructor_builds_forecast_condition_when_reused():
     constructor.assert_called_once()
 
 
-def test_constructor_accepts_static_condition_without_forecast():
+def test_constructor_rejects_static_condition_without_forecast():
     condition = make_data_config(name="condition", lead_times=[1, 2])
     condition.coords = {"lat": make_coord([45.0, 46.0], "lat")}
     condition.realization_list = None
 
-    config = ConcreteDatasetConfig(
-        forecast=None,
-        condition=condition,
-        condition_method="static",
-        lead_times=[1],
-        effective_input=make_data_config(name="effective", lead_times=[1, 2]),
-        run_parent=True,
-    )
-
-    assert config.effective_condition is condition
+    with pytest.raises(
+        RuntimeError,
+        match="both condition and forecast data must be provided",
+    ):
+        ConcreteDatasetConfig(
+            forecast=None,
+            condition=condition,
+            condition_method="static",
+            lead_times=[1],
+            effective_input=make_data_config(name="effective", lead_times=[1, 2]),
+            run_parent=True,
+        )
 
 
 def test_build_dataset_and_operator_accessors():

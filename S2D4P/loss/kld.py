@@ -145,7 +145,7 @@ class KLD(lossABC):
         """
         super().__init__()
         
-        if reduction not in Reduction:
+        if reduction not in ("mean", "sum"):
             raise ValueError(f"Unsupported reduction for KLD: {reduction!r}.")
         self.reduction = reduction
 
