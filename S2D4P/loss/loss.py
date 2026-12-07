@@ -215,7 +215,7 @@ class LosspipelineConfig:
                 )
 
             mask = mask.isfinite() & (mask != 0)
-            self.output_mask = mask
+        self.output_mask = mask
 
     def _load_output_mask(self) -> torch.Tensor | None:
         """
