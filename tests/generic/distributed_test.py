@@ -1,5 +1,3 @@
-import pytest
-
 import torch
 
 import S2D4P.generic.distributed as mod

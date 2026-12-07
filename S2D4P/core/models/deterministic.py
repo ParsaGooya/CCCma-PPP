@@ -16,6 +16,7 @@ from S2D4P.core.selectors import (
 )
 from S2D4P.train.dataloader import BatchData
 
+
 @dataclasses.dataclass
 class deterministicOutput(OutputABC):
     """
@@ -191,7 +192,7 @@ class deterministic(moduleABC):
             incompatible with the loaded checkpoint.
         """
         super().__init__()
-        
+
         self.model_setup(config, input_shape, output_shape, added_features_dim)
 
         self.arch = self.architecture_config.build(

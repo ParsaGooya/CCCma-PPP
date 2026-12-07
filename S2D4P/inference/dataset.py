@@ -108,10 +108,7 @@ class InferenceDatasetConfig(DatasetConfigABC):
             sources.
         """
         time_coords = list()
-        if (
-            self.condition is not None and 
-            self.effective_condition_method != "static"
-        ):
+        if self.condition is not None and self.effective_condition_method != "static":
             time_coords.append(
                 self.condition.coords[self.init_time_dim].to_index(),
             )
@@ -371,9 +368,7 @@ def _from_train(
 
     train_has_reference = train_dataset.reference is not None
     train_has_condition = train_dataset.effective_condition is not None
-    train_condition_from_forecast = (
-        train_dataset._using_forecast_data_as_condition
-    )
+    train_condition_from_forecast = train_dataset._using_forecast_data_as_condition
 
     if train_has_reference and not train_has_condition:
         kwargs["forecast"] = copy.deepcopy(train_dataset.forecast)

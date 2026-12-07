@@ -639,7 +639,9 @@ class FrobeniusNorm(LossABC):
         super().__init__()
 
         if covariance_dim.lower() not in ("spatial", "channel"):
-            raise ValueError(f"covariance_dim must be 'spatial' or 'channel', got {covariance_dim!r}.")
+            raise ValueError(
+                f"covariance_dim must be 'spatial' or 'channel', got {covariance_dim!r}."
+            )
 
         self.reduction = reduction.lower()
         self._check_reduction(self.reduction)
@@ -687,12 +689,16 @@ class FrobeniusNorm(LossABC):
         AssertionError
             If prediction and target shapes do not match after generator samples are
             resolved.
-        
+
         ValueError
             If the number of observational samples is less than 2, which is insufficient for
             covariance calculation.
         """
-        n_obs = y.shape[0] if self.covariance_dim.lower() == "spatial" else y.shape[0] * y.shape[-1]
+        n_obs = (
+            y.shape[0]
+            if self.covariance_dim.lower() == "spatial"
+            else y.shape[0] * y.shape[-1]
+        )
         if n_obs < 2:
             raise ValueError("Covariance-based loss needs at least 2 observations.")
 
@@ -812,7 +818,7 @@ def _check_generator_structure(data: torch.Tensor, target: torch.Tensor):
 
     Returns
     -------
-    valid 
+    valid
         ``True`` when the generator prediction structure is valid.
 
     Raises
@@ -820,7 +826,7 @@ def _check_generator_structure(data: torch.Tensor, target: torch.Tensor):
     ValueError
         If the prediction shape is incompatible with the target shape.
     """
-    valid  = data.shape[1:] == (1,) * (data.dim() - target.dim() - 1) + target.shape
+    valid = data.shape[1:] == (1,) * (data.dim() - target.dim() - 1) + target.shape
     if valid:
         return True
     else:

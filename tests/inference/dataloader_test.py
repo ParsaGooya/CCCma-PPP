@@ -523,9 +523,7 @@ def test_input_preprocessor_exists_matrix(
     existing,
     expected,
 ):
-    dataset.forecast = (
-        DummyDataSource(model_name) if model_name is not None else None
-    )
+    dataset.forecast = DummyDataSource(model_name) if model_name is not None else None
     dataset.condition = (
         DummyDataSource(condition_name) if condition_name is not None else None
     )

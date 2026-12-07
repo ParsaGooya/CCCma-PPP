@@ -219,7 +219,7 @@ class DatasetConfigABC(abc.ABC):
                 "condition data must be provided."
             )
         elif any([self.forecast is None, self.condition is None]):
-            if self.effective_condition_method == 'static':
+            if self.effective_condition_method == "static":
                 raise RuntimeError(
                     "For static conditioning, both condition and forecast data must be provided."
                 )

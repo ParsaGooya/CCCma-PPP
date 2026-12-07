@@ -74,7 +74,7 @@ class Registery:
                 raise TypeError(
                     f"Can only register classes. Got {type(cls).__name__} for {name!r}."
                 )
-            
+
             setattr(cls, "_type", name)
             self._modules[name] = cls
             return cls
