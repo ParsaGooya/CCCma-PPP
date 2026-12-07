@@ -694,13 +694,6 @@ class FrobeniusNorm(LossABC):
             If the number of observational samples is less than 2, which is insufficient for
             covariance calculation.
         """
-        n_obs = (
-            y.shape[0]
-            if self.covariance_dim.lower() == "spatial"
-            else y.shape[0] * y.shape[-1]
-        )
-        if n_obs < 2:
-            raise ValueError("Covariance-based loss needs at least 2 observations.")
 
         if self.generative_context.generator:
             _check_generator_structure(data, target)
@@ -715,7 +708,13 @@ class FrobeniusNorm(LossABC):
         y_hat = torch.flatten(
             data, start_dim=-self.num_output_dimensions + 1, end_dim=-1
         )
-
+        n_obs = (
+            y.shape[0]
+            if self.covariance_dim.lower() == "spatial"
+            else y.shape[0] * y.shape[-1]
+        )
+        if n_obs < 2:
+            raise ValueError("Covariance-based loss needs at least 2 observations.")
         if self.generative_context.generative_modeling:
             y = torch.flatten(y, start_dim=0, end_dim=1)
             y_hat = torch.flatten(y_hat, start_dim=0, end_dim=1)
