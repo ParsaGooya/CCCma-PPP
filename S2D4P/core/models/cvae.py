@@ -19,6 +19,7 @@ from S2D4P.architectures.architecture_abc import cVAEPredictRequest, cVAEForward
 from S2D4P.train.dataloader import BatchData
 
 
+
 @dataclasses.dataclass
 class cVAEOutput(OutputABC):
     """
@@ -302,6 +303,7 @@ class cVAE(moduleABC):
             )
 
             self.posterior_variance_limits = [min, max]
+
 
         self.arch = self.architecture_config.build(
             input_shape=input_shape,

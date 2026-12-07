@@ -209,6 +209,8 @@ class DatasetConfigABC(abc.ABC):
         ------
         ValueError
             If both `forecast` and `condition` are None.
+        RuntimeError
+            If any `forecast` and `condition` are None and condition_method is 'static'.
         """
 
         if self.forecast is None and self.condition is None:
@@ -216,6 +218,11 @@ class DatasetConfigABC(abc.ABC):
                 "For a PPP dataset to create an input, either forecast or "
                 "condition data must be provided."
             )
+        elif any([self.forecast is None, self.condition is None]):
+            if self.effective_condition_method == 'static':
+                raise RuntimeError(
+                    "For static conditioning, both condition and forecast data must be provided."
+                )
         return self
 
     @final

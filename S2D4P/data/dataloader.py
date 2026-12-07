@@ -114,7 +114,6 @@ class DataloaderConfigABC(abc.ABC):
         """
         self._setup = False
         self.pin_memory = False
-        self.dataset_config = self.dataset
 
         if self.num_data_workers == 0:
             self.prefetch_factor = None
@@ -153,9 +152,7 @@ class DataloaderConfigABC(abc.ABC):
         if years is None:
             return None
         if len(years) != 2:
-            raise ValueError(
-                f"inference_years_slice must have 2 items, got {len(years)}."
-            )
+            raise ValueError(f"inference_years_slice must have 2 items, got {len(years)}.")
         start, stop = (None if y is None else int(y) for y in years)
         return slice(start, stop)
 

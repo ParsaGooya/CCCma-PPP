@@ -49,7 +49,7 @@ class BatchData(BatchDataABC):
     metadata: list[dict] | None = None
     return_spatial_mask: bool = False
     share_spatial_mask: bool = True
-
+    
     input_mask: torch.Tensor | None = dataclasses.field(
         init=False,
         default=None,
@@ -176,14 +176,12 @@ class TrainDataloaderConfig(DataloaderConfigABC):
         validation.
         """
         super().__init__()
-        self.dataset_config = self.dataset
-        self.time_features = AddedTimeFeatures(self.dataset_config, self.time_features)
+        self.time_features = AddedTimeFeatures(self.dataset, self.time_features)
 
         if self.train_years_slice is None:
             self.train_times = self.available_times
         else:
-            print(self.train_years_slice)
-            self.train_years_slice = self._to_year_slice(self.train_years_slice)
+            self.train_years_slice = self._to_year_slice(self.train_years_slice) 
 
             self.train_times = self.select_requested_times(
                 requested_slice=self.train_years_slice,
@@ -212,7 +210,7 @@ class TrainDataloaderConfig(DataloaderConfigABC):
         Any
             Initialization times available from the training dataset configuration.
         """
-        return self.dataset_config.available_times
+        return self.dataset.available_times
 
     def setup_distributed(
         self, distributed: Distributed, load_path: Path | str | None = None
@@ -238,12 +236,12 @@ class TrainDataloaderConfig(DataloaderConfigABC):
 
         if distributed.is_root():
             if load_path is None:
-                self.dataset_config.fit_preprocessors(self.train_times, save=True)
+                self.dataset.fit_preprocessors(self.train_times, save=True)
 
         distributed.barrier()
 
         if distributed.distributed or load_path is not None:
-            self.dataset_config.load_fitted_preprocessors(load_dir=load_path)
+            self.dataset.load_fitted_preprocessors(load_dir=load_path)
 
         if distributed.distributed:
             self.pin_memory = True
@@ -289,12 +287,12 @@ class TrainDataloaderConfig(DataloaderConfigABC):
             )
 
         train_mask = _create_train_mask(
-            init_times=self.dataset_config.get_input_times(self.train_times),
-            lead_times=self.dataset_config.input_lead_times,
-            max_allowed_time=self.dataset_config.get_common_time.max(),
+            init_times=self.dataset.get_input_times(self.train_times),
+            lead_times=self.dataset.input_lead_times,
+            max_allowed_time=self.dataset.get_common_time.max(),
         )
 
-        train_dataset = self.dataset_config.build_dataset(
+        train_dataset = self.dataset.build_dataset(
             times=self.train_times,
             mask=train_mask,
             time_features=self.time_features,
@@ -361,11 +359,11 @@ class TrainDataloaderConfig(DataloaderConfigABC):
 
         if self.num_validation_years > 0:
             validation_mask = _create_train_mask(
-                init_times=self.dataset_config.get_input_times(self.validation_times),
-                lead_times=self.dataset_config.input_lead_times,
-                max_allowed_time=self.dataset_config.get_common_time.max(),
+                init_times=self.dataset.get_input_times(self.validation_times),
+                lead_times=self.dataset.input_lead_times,
+                max_allowed_time=self.dataset.get_common_time.max(),
             )
-            validation_dataset = self.dataset_config.build_dataset(
+            validation_dataset = self.dataset.build_dataset(
                 times=self.validation_times,
                 time_features=self.time_features,
                 mask=validation_mask,
@@ -411,7 +409,7 @@ class TrainDataloaderConfig(DataloaderConfigABC):
             Loss weights aligned with the training target.
         """
         save = self.distributed.is_root()
-        weights = self.dataset_config.ds_operator.get_weights(config, save=save)
+        weights = self.dataset.ds_operator.get_weights(config, save=save)
         self.distributed.barrier()
         return weights
 
@@ -426,7 +424,7 @@ class TrainDataloaderConfig(DataloaderConfigABC):
             Input-variable names, preprocessing operations, and neural-network
             dimensions.
         """
-        return self.dataset_config.ds_operator.get_input_var_metadata()
+        return self.dataset.ds_operator.get_input_var_metadata()
 
     @property
     def target_var_metadata(self):
@@ -439,7 +437,7 @@ class TrainDataloaderConfig(DataloaderConfigABC):
             Target-variable names, preprocessing operations, and neural-network
             dimensions.
         """
-        return self.dataset_config.ds_operator.get_target_var_metadata()
+        return self.dataset.ds_operator.get_target_var_metadata()
 
 
 def collate_batch(
