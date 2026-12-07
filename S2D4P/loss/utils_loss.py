@@ -5,7 +5,7 @@ import xarray as xr
 from typing import Literal
 
 from S2D4P.loss.loss import Losspipeline
-from S2D4P.loss.loss_abc import lossABC, Reduction
+from S2D4P.loss.loss_abc import LossABC, Reduction
 
 from S2D4P.core.core_abc import GenerativeContext
 
@@ -14,7 +14,7 @@ CovarianceDim = Literal["spatial", "channel"]
 
 
 @Losspipeline.register("mse")
-class WeightedMSE(lossABC):
+class WeightedMSE(LossABC):
     """
     Compute weighted mean squared error.
 
@@ -43,8 +43,6 @@ class WeightedMSE(lossABC):
         Lower target threshold used for asymmetric error weighting.
     max_threshold : float
         Upper target threshold used for asymmetric error weighting.
-    kwargs : Any
-        Additional unused keyword arguments accepted for pipeline compatibility.
     """
 
     def __init__(
@@ -52,12 +50,11 @@ class WeightedMSE(lossABC):
         weights: xr.DataArray,
         reduction: Reduction = "mean",
         num_output_dimensions: int = 2,
-        low_ress_kernel_size: int = None,
+        low_ress_kernel_size: int | None = None,
         generative_context: GenerativeContext | None = None,
         hyperparam=1.0,
         min_threshold=0,
         max_threshold=0,
-        **kwargs,
     ):
         """
         Initialize the weighted mean squared error loss.
@@ -84,8 +81,6 @@ class WeightedMSE(lossABC):
             Lower threshold used for asymmetric error weighting.
         max_threshold : float
             Upper threshold used for asymmetric error weighting.
-        kwargs : Any
-            Additional unused keyword arguments accepted for pipeline compatibility.
 
         Raises
         ------
@@ -96,7 +91,8 @@ class WeightedMSE(lossABC):
             dimensions.
         """
         super().__init__()
-        self.reduction = reduction
+        self.reduction = reduction.lower()
+        self._check_reduction(self.reduction)
         self.hyperparam = hyperparam
         self.min_threshold = min_threshold
         self.max_threshold = max_threshold
@@ -168,7 +164,7 @@ class WeightedMSE(lossABC):
         tensor_ = self.average_pool(
             tensor,
             kernel_size=self.low_ress_kernel_size,
-            stride=self.low_ress_kernel_size // 2,
+            stride=min(self.low_ress_kernel_size // 2, 1),
         )
 
         if squeeze:
@@ -308,7 +304,7 @@ class WeightedMSE(lossABC):
 
 
 @Losspipeline.register("crps")
-class WeightedCRPS(lossABC):
+class WeightedCRPS(LossABC):
     """
     Compute weighted continuous ranked probability score.
 
@@ -329,8 +325,6 @@ class WeightedCRPS(lossABC):
         before calculating CRPS.
     generative_context : GenerativeContext | None
         Context describing generative-model and generator behavior.
-    kwargs : Any
-        Additional unused keyword arguments accepted for pipeline compatibility.
     """
 
     def __init__(
@@ -338,9 +332,8 @@ class WeightedCRPS(lossABC):
         weights: xr.DataArray,
         reduction: Reduction = "mean",
         num_output_dimensions: int = 2,
-        low_ress_kernel_size: int = None,
+        low_ress_kernel_size: int | None = None,
         generative_context: GenerativeContext | None = None,
-        **kwargs,
     ):
         """
         Initialize the weighted continuous ranked probability score.
@@ -361,8 +354,6 @@ class WeightedCRPS(lossABC):
             Odd pooling kernel size used for low-resolution CRPS calculation.
         generative_context : GenerativeContext | None
             Context describing generative-model and generator behavior.
-        kwargs : Any
-            Additional unused keyword arguments accepted for pipeline compatibility.
 
         Raises
         ------
@@ -373,7 +364,8 @@ class WeightedCRPS(lossABC):
             dimensions.
         """
         super().__init__()
-        self.reduction = reduction
+        self.reduction = reduction.lower()
+        self._check_reduction(self.reduction)
         self.num_output_dimensions = num_output_dimensions
         self.low_ress_kernel_size = low_ress_kernel_size
         self.generative_context = (
@@ -443,7 +435,7 @@ class WeightedCRPS(lossABC):
         tensor_ = self.average_pool(
             tensor,
             kernel_size=self.low_ress_kernel_size,
-            stride=self.low_ress_kernel_size // 2,
+            stride=min(self.low_ress_kernel_size // 2, 1),
         )
 
         if squeeze:
@@ -578,10 +570,10 @@ class WeightedCRPS(lossABC):
             weight = weight * mask
             loss = loss * mask
 
-        if self.reduction.lower() == "mean":
+        if self.reduction == "mean":
             loss = loss.sum() / (torch.ones_like(loss) * weight).sum()
 
-        elif self.reduction.lower() == "sum":
+        elif self.reduction == "sum":
             loss = torch.sum(
                 loss,
                 dim=tuple(-i for i in np.arange(1, self.num_output_dimensions + 1)),
@@ -596,7 +588,7 @@ class WeightedCRPS(lossABC):
 
 
 @Losspipeline.register("frobenius_norm")
-class Frobenius_norm(lossABC):
+class FrobeniusNorm(LossABC):
     """
     Measure covariance mismatch using the Frobenius norm.
 
@@ -646,9 +638,13 @@ class Frobenius_norm(lossABC):
         """
         super().__init__()
 
+        if covariance_dim.lower() not in ("spatial", "channel"):
+            raise ValueError(f"covariance_dim must be 'spatial' or 'channel', got {covariance_dim!r}.")
+
+        self.reduction = reduction.lower()
+        self._check_reduction(self.reduction)
         self.covariance_dim = covariance_dim
         self.num_output_dimensions = num_output_dimensions
-        self.reduction = reduction
         self.output_size = np.prod(weights.shape[-self.num_output_dimensions + 1 :])
         self.generative_context = (
             generative_context
@@ -691,12 +687,23 @@ class Frobenius_norm(lossABC):
         AssertionError
             If prediction and target shapes do not match after generator samples are
             resolved.
+        
+        ValueError
+            If the number of observational samples is less than 2, which is insufficient for
+            covariance calculation.
         """
+        n_obs = y.shape[0] if self.covariance_dim.lower() == "spatial" else y.shape[0] * y.shape[-1]
+        if n_obs < 2:
+            raise ValueError("Covariance-based loss needs at least 2 observations.")
+
         if self.generative_context.generator:
             _check_generator_structure(data, target)
             data = data.mean(0)
 
-        assert data.shape == target.shape
+        if data.shape != target.shape:
+            raise RuntimeError(
+                f"data and target must have the same shape, got {data.shape} vs {target.shape}"
+            )
 
         y = torch.flatten(target, start_dim=-self.num_output_dimensions + 1, end_dim=-1)
         y_hat = torch.flatten(
@@ -772,12 +779,12 @@ class Frobenius_norm(lossABC):
         if output_size is None:
             output_size = self.output_size
 
-        if self.reduction.lower() == "mean":
+        if self.reduction == "mean":
             loss = loss / output_size
 
             loss = loss.mean()
 
-        elif self.reduction.lower() == "sum":
+        elif self.reduction == "sum":
             loss = loss.sum()
 
         else:
@@ -805,7 +812,7 @@ def _check_generator_structure(data: torch.Tensor, target: torch.Tensor):
 
     Returns
     -------
-    bool
+    valid 
         ``True`` when the generator prediction structure is valid.
 
     Raises
@@ -813,8 +820,8 @@ def _check_generator_structure(data: torch.Tensor, target: torch.Tensor):
     ValueError
         If the prediction shape is incompatible with the target shape.
     """
-    bool = data.shape[1:] == (1,) * (data.dim() - target.dim() - 1) + target.shape
-    if bool:
+    valid  = data.shape[1:] == (1,) * (data.dim() - target.dim() - 1) + target.shape
+    if valid:
         return True
     else:
         raise ValueError(

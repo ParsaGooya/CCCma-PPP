@@ -1,6 +1,6 @@
 import dacite
 import dataclasses
-
+import inspect
 
 class Registery:
     """
@@ -16,9 +16,9 @@ class Registery:
         """
         self._modules = {}
 
-    def register(self, name):
+    def register(self, name: str):
         """
-        Create a decorator that registers a class under a name.
+        Create a decorator that registers a class under a unique name.
 
         Parameters
         ----------
@@ -29,7 +29,24 @@ class Registery:
         -------
         Callable
             Decorator that registers and returns the supplied class.
+
+        Raises
+        ------
+        TypeError
+            If ``name`` is not a string.
+        ValueError
+            If ``name`` is empty or has already been registered.
         """
+        if not isinstance(name, str):
+            raise TypeError(f"Name must be string, got {type(name)}.")
+
+        if not name:
+            raise ValueError("Name cannot be empty string.")
+
+        if name in self._modules:
+            raise ValueError(
+                f"Name {name!r} already registered. Available: {self.available()}"
+            )
 
         def decorator(cls):
             """
@@ -44,7 +61,17 @@ class Registery:
             -------
             type
                 Registered class, returned unchanged.
+
+            Raises
+            ------
+            TypeError
+                If the decorated object is not a class.
             """
+            if not inspect.isclass(cls):
+                raise TypeError(
+                    f"Can only register classes. Got {type(cls).__name__} for {name!r}."
+                )
+
             self._modules[name] = cls
             return cls
 
@@ -73,22 +100,29 @@ class Registery:
 
         Raises
         ------
-        ValueError
+        KeyError
             If ``name`` is not registered.
         """
         if name not in self._modules:
-            raise ValueError(f"{name} not registered. should be in {self.available()}")
+            raise KeyError(f"{name} not registered. should be in {self.available()}")
 
+        config = dict(config or {})
         cls = self._modules[name]
+
         if isinstance(config, dict):
             if dataclasses.is_dataclass(cls):
                 return dacite.from_dict(
                     data_class=cls,
-                    data=config or {},
+                    data=config,
                     config=dacite.Config(strict=True),
                 )
             else:
-                return cls(**(config or {}))
+                allowed = set(inspect.signature(cls).parameters)
+                unknown = set(config) - allowed
+                if unknown:
+                    raise ValueError(f"Unknown arguments for {name!r}: {sorted(unknown)}.")
+
+                return cls(**config)
 
         else:
             return cls(config)

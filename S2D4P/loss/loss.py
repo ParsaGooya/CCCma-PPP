@@ -45,7 +45,7 @@ class LosspipelineConfig:
     reduction : {"mean", "sum"}, optional
         Reduction method applied to individual losses.
 
-    saved_output_mask_dir: str or None
+    saved_output_mask_path: str or None
 
         Location of a saved fixed output maks for loss
         calculation. The mask could have any of the
@@ -63,7 +63,7 @@ class LosspipelineConfig:
     loss_weights: list[float] = None
     reduction: Reduction = "mean"
     masked_loss_calculation: bool = True
-    saved_output_mask_dir: str | None = None
+    saved_output_mask_path: str | None = None
 
     def __post_init__(self):
         """
@@ -76,13 +76,15 @@ class LosspipelineConfig:
         Raises
         ------
         ValueError
-            If no loss terms are configured, a loss term specifies an argument
+            - If the reduction method is invalid.
+            - If no loss terms are configured, a loss term specifies an argument
             controlled by the pipeline, the number of weights differs from the number
             of loss terms, or the loss weights do not sum to one.
         """
-        self.output_mask = self._load_output_mask()
+        if self.reduction not in ("mean", "sum"):
+            raise ValueError(f"reduction must be 'mean' or 'sum', got {self.reduction!r}.")
 
-        if not len(self.loss_pipeline) >= 1:
+        if len(self.loss_pipeline) == 0:
             raise ValueError("provide at least one loss term.")
 
         self.loss_types: set[str] = set()
@@ -95,13 +97,12 @@ class LosspipelineConfig:
         }
 
         for loss in self.loss_pipeline:
-            if reserved_args & loss.args.keys():
-                invalid_args = reserved_args & loss.args.keys()
-                if invalid_args:
-                    raise ValueError(
-                        f"Do not specify {sorted(invalid_args)} for individual loss terms. "
-                        "These are controlled by LosspipelineConfig."
-                    )
+            invalid_args = reserved_args & loss.args.keys()
+            if invalid_args:
+                raise ValueError(
+                    f"Do not specify {sorted(invalid_args)} for individual loss terms. "
+                    "These are controlled by LosspipelineConfig."
+                )
 
             self.loss_types.add(loss.name)
 
@@ -146,7 +147,7 @@ class LosspipelineConfig:
         Losspipeline
             Constructed weighted loss pipeline.
         """
-        self._resove_output_mask(output_shape)
+        self._resolve_output_mask(output_shape)
 
         return Losspipeline(
             self,
@@ -155,7 +156,7 @@ class LosspipelineConfig:
             generative_context=generative_context,
         )
 
-    def _resove_output_mask(self, output_shape: tuple[int, ...]):
+    def _resolve_output_mask(self, output_shape: tuple[int, ...]):
         """
         Validate and normalize the configured output mask.
 
@@ -175,14 +176,13 @@ class LosspipelineConfig:
             number of dimensions, has mismatched non-channel dimensions, or has an
             invalid channel size.
         """
-        if self.output_mask is not None:
+        mask = self._load_output_mask()
+        if mask is not None:
             if output_shape is None:
                 raise RuntimeError(
                     "When a saved output mask is specified, output_shape "
                     "must be provided when building Losspipeline."
                 )
-
-            mask = self.output_mask
 
             output_channels = output_shape[0]
             output_dims = tuple(output_shape[1:])
@@ -214,7 +214,8 @@ class LosspipelineConfig:
                     f"Expected 1 or {output_channels}, got {mask.shape[0]}."
                 )
 
-            self.output_mask = mask
+            mask = mask.isfinite() & (mask != 0)
+        self.output_mask = mask
 
     def _load_output_mask(self) -> torch.Tensor | None:
         """
@@ -236,10 +237,10 @@ class LosspipelineConfig:
             If the mask file is not a supported ``.pt`` or ``.nc`` file, or a
             ``.pt`` file does not contain a tensor.
         """
-        if self.saved_output_mask_dir is None:
+        if self.saved_output_mask_path is None:
             return None
 
-        mask_path = Path(self.saved_output_mask_dir)
+        mask_path = Path(self.saved_output_mask_path)
 
         if not mask_path.is_file():
             raise FileNotFoundError(f"Saved mask file does not exist: {mask_path}")
@@ -256,7 +257,7 @@ class LosspipelineConfig:
                     "The saved .pt mask must contain a torch.Tensor, "
                     f"got {type(mask).__name__}."
                 )
-
+            
             return mask.float()
 
         if mask_path.suffix == ".nc":
@@ -350,7 +351,10 @@ class Losspipeline(nn.Module):
                 name = f"{name}_low_ress_{args.get('low_ress_kernel_size')}"
 
             if name in self.steps:
-                name = f"{name}_{self.steps.count(name) + 1}"
+                i = 2
+                while f"{name}_{i}" in self.steps:
+                    i += 1
+                name = f"{name}_{i}"
 
             self.steps.append(name)
 
@@ -427,7 +431,7 @@ class Losspipeline(nn.Module):
             target_mask = None
 
         total_loss = 0.0
-        indiv_loses = {}
+        individual_losses = {}
 
         if step_arguments is None:
             step_arguments_ = dict()
@@ -439,12 +443,13 @@ class Losspipeline(nn.Module):
             if self.generative_context.generative_modeling:
                 expected_ndim += 1
 
-            assert target.ndim == expected_ndim, (
-                f"Expected target to have {expected_ndim} dims for "
-                f"num_output_dimensions={self.num_output_dimensions}, "
-                f"but got target.shape={target.shape}. "
-                f"If target is flattened as B x C x F, use num_output_dimensions=2."
-            )
+            if target.ndim != expected_ndim:
+                raise AssertionError(
+                    f"Expected target to have {expected_ndim} dims for "
+                    f"num_output_dimensions={self.num_output_dimensions}, "
+                    f"but got target.shape={target.shape}. "
+                    f"If target is flattened as B x C x F, use num_output_dimensions=2."
+                )
 
             self._checked_dimensionality = True
 
@@ -453,8 +458,8 @@ class Losspipeline(nn.Module):
                 step_arguments_["print_loss"] = True
 
             loss = criterion(data, target, target_mask, **step_arguments_)
-            indiv_loses[name] = loss.detach()
+            individual_losses [name] = loss.detach()
 
             total_loss = total_loss + loss * self.config.loss_weights[ind]
 
-        return total_loss, indiv_loses
+        return total_loss, individual_losses 

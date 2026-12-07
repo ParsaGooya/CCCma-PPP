@@ -1,3 +1,5 @@
+import inspect
+
 import dacite
 import dataclasses
 
@@ -32,7 +34,23 @@ class Registery:
         -------
         Callable
             Decorator that registers a class and returns it unchanged.
+        Raises
+        ------
+        TypeError
+            If ``name`` is not a string.
+        ValueError
+            If ``name`` is empty or has already been registered.
         """
+        if not isinstance(name, str):
+            raise TypeError(f"Name must be string, got {type(name)}.")
+
+        if not name:
+            raise ValueError("Name cannot be empty string.")
+
+        if name in self._modules:
+            raise ValueError(
+                f"Name {name!r} already registered. Available: {self.available()}"
+            )
 
         def decorator(cls):
             """
@@ -47,7 +65,16 @@ class Registery:
             -------
             type
                 Registered class with its ``_type`` attribute set to the registry name.
+            Raises
+            ------
+            TypeError
+                If the decorated object is not a class.
             """
+            if not inspect.isclass(cls):
+                raise TypeError(
+                    f"Can only register classes. Got {type(cls).__name__} for {name!r}."
+                )
+            
             setattr(cls, "_type", name)
             self._modules[name] = cls
             return cls
