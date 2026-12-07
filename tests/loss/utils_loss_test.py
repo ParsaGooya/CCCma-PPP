@@ -1192,12 +1192,6 @@ def test_frobenius_invalid_reduction_is_rejected():
         )
 
 
-FROBENIUS_FORWARD_SKIP = pytest.mark.skip(
-    reason="FrobeniusNorm.forward uses y before assignment (utils_loss.py:695)"
-)
-
-
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_spatial():
     with pytest.raises(ValueError):
         result = FrobeniusNorm(
@@ -1212,7 +1206,6 @@ def test_frobenius_spatial():
         assert result >= 0
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_spatial_multiple_channels():
     with pytest.raises(ValueError):
         result = FrobeniusNorm(
@@ -1227,7 +1220,6 @@ def test_frobenius_spatial_multiple_channels():
         assert result >= 0
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_channel():
     result = FrobeniusNorm(
         w2d(),
@@ -1241,7 +1233,6 @@ def test_frobenius_channel():
     assert result >= 0
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_sum():
     with pytest.raises(ValueError):
         result = FrobeniusNorm(
@@ -1256,7 +1247,6 @@ def test_frobenius_sum():
         assert result >= 0
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_uppercase_mean():
     with pytest.raises(ValueError):
         result = FrobeniusNorm(
@@ -1271,7 +1261,6 @@ def test_frobenius_uppercase_mean():
         assert result >= 0
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_identical_inputs_produce_zero():
     data = torch.randn(5, 2, 3, 4)
 
@@ -1290,7 +1279,6 @@ def test_frobenius_identical_inputs_produce_zero():
     )
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_shape_mismatch():
     with pytest.raises(UnboundLocalError):
         make_frobenius()(
@@ -1299,7 +1287,6 @@ def test_frobenius_shape_mismatch():
         )
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_generator_averages_ensemble():
     context = make_context(generator=True)
 
@@ -1327,7 +1314,6 @@ def test_frobenius_generator_averages_ensemble():
     )
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_generator_rejects_invalid_structure():
     loss = FrobeniusNorm(
         w2d(),
@@ -1342,7 +1328,6 @@ def test_frobenius_generator_rejects_invalid_structure():
         )
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_generative_spatial():
     context = make_context(generative_modeling=True)
 
@@ -1362,7 +1347,6 @@ def test_frobenius_generative_spatial():
     assert torch.isfinite(result)
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_generative_channel():
     context = make_context(generative_modeling=True)
 
@@ -1382,7 +1366,6 @@ def test_frobenius_generative_channel():
     assert torch.isfinite(result)
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_generator_and_generative():
     context = make_context(
         generator=True,
@@ -1413,7 +1396,6 @@ def test_frobenius_generator_and_generative():
     )
 
 
-@FROBENIUS_FORWARD_SKIP
 def test_frobenius_print(capsys):
     FrobeniusNorm(
         w2d(),
