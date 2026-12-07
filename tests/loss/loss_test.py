@@ -83,10 +83,11 @@ def test_config_invalid_weight_sum():
 
 
 def test_config_invalid_reduction():
-    LosspipelineConfig(
-        loss_pipeline=[LossStepConfig(name="a")],
-        reduction="bad",
-    )
+    with pytest.raises(ValueError):
+        LosspipelineConfig(
+            loss_pipeline=[LossStepConfig(name="a")],
+            reduction="bad",
+        )
 
 
 def test_config_invalid_args_forbidden_keys():
@@ -501,13 +502,30 @@ def test_config_rejects_weight_sums_outside_tolerance(
         )
 
 
+def write_mask(tmp_path, mask, name="mask.pt"):
+    mask_path = tmp_path / name
+    torch.save(mask, mask_path)
+    return mask_path
+
+
+def config_with_mask(mask_path):
+    return LosspipelineConfig(
+        loss_pipeline=[
+            LossStepConfig(name="a"),
+        ],
+        saved_output_mask_path=str(mask_path),
+    )
+
+
 def test_no_saved_output_mask_resolves_to_none():
     config = LosspipelineConfig(
         loss_pipeline=[
             LossStepConfig(name="a"),
         ],
-        saved_output_mask_dir=None,
+        saved_output_mask_path=None,
     )
+
+    config._resolve_output_mask((1, 2, 3))
 
     assert config.output_mask is None
 
@@ -515,33 +533,25 @@ def test_no_saved_output_mask_resolves_to_none():
 def test_saved_output_mask_missing_file_raises(
     tmp_path,
 ):
-    mask_path = tmp_path / "missing_mask.pt"
+    config = config_with_mask(tmp_path / "missing_mask.pt")
 
     with pytest.raises(
         FileNotFoundError,
         match="Saved mask file does not exist",
     ):
-        LosspipelineConfig(
-            loss_pipeline=[
-                LossStepConfig(name="a"),
-            ],
-            saved_output_mask_dir=str(mask_path),
-        )
+        config._resolve_output_mask((1, 2, 3))
 
 
 def test_saved_output_mask_rejects_directory(
     tmp_path,
 ):
+    config = config_with_mask(tmp_path)
+
     with pytest.raises(
         FileNotFoundError,
         match="Saved mask file does not exist",
     ):
-        LosspipelineConfig(
-            loss_pipeline=[
-                LossStepConfig(name="a"),
-            ],
-            saved_output_mask_dir=str(tmp_path),
-        )
+        config._resolve_output_mask((1, 2, 3))
 
 
 def test_saved_output_mask_rejects_unknown_extension(
@@ -549,53 +559,33 @@ def test_saved_output_mask_rejects_unknown_extension(
 ):
     mask_path = tmp_path / "mask.npy"
     mask_path.write_bytes(b"data")
+    config = config_with_mask(mask_path)
 
     with pytest.raises(
         TypeError,
         match=r"NetCDF \(.nc\) or PyTorch \(.pt\)",
     ):
-        LosspipelineConfig(
-            loss_pipeline=[
-                LossStepConfig(name="a"),
-            ],
-            saved_output_mask_dir=str(mask_path),
-        )
+        config._resolve_output_mask((1, 2, 3))
 
 
 def test_loads_tensor_mask_from_pt(
     tmp_path,
 ):
-    mask_path = tmp_path / "mask.pt"
-
     source = torch.tensor(
         [
-            [
-                0,
-                1,
-            ],
-            [
-                1,
-                0,
-            ],
+            [0, 1],
+            [1, 0],
         ],
         dtype=torch.int64,
     )
-    torch.save(
-        source,
-        mask_path,
-    )
+    config = config_with_mask(write_mask(tmp_path, source))
 
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ],
-        saved_output_mask_dir=str(mask_path),
-    )
+    config._resolve_output_mask((1, 2, 2))
 
-    assert config.output_mask.dtype == (torch.float32)
-    torch.testing.assert_close(
+    assert config.output_mask.dtype == torch.bool
+    assert torch.equal(
         config.output_mask,
-        source.float(),
+        (source != 0).unsqueeze(0),
     )
 
 
@@ -603,90 +593,48 @@ def test_pt_mask_must_contain_tensor(
     tmp_path,
 ):
     mask_path = tmp_path / "mask.pt"
-    torch.save(
-        {
-            "mask": [
-                1,
-                0,
-            ]
-        },
-        mask_path,
-    )
+    torch.save({"mask": [1, 0]}, mask_path)
+    config = config_with_mask(mask_path)
 
     with pytest.raises(
         TypeError,
         match="must contain a torch.Tensor",
     ):
-        LosspipelineConfig(
-            loss_pipeline=[
-                LossStepConfig(name="a"),
-            ],
-            saved_output_mask_dir=str(mask_path),
-        )
+        config._resolve_output_mask((1, 2, 2))
 
 
 def test_loads_mask_from_netcdf(
     tmp_path,
 ):
     mask_path = tmp_path / "mask.nc"
-
     source = xr.DataArray(
         np.asarray(
             [
-                [
-                    1.0,
-                    0.0,
-                    1.0,
-                ],
-                [
-                    0.0,
-                    1.0,
-                    0.0,
-                ],
+                [1.0, 0.0, 1.0],
+                [0.0, 1.0, 0.0],
             ],
             dtype=np.float64,
         ),
-        dims=(
-            "lat",
-            "lon",
-        ),
+        dims=("lat", "lon"),
         name="mask",
     )
     source.to_dataset().to_netcdf(mask_path)
+    config = config_with_mask(mask_path)
 
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ],
-        saved_output_mask_dir=str(mask_path),
-    )
+    config._resolve_output_mask((1, 2, 3))
 
-    assert config.output_mask.dtype == (torch.float32)
-    assert tuple(config.output_mask.shape) == (
-        1,
-        2,
-        3,
-    )
-
-    torch.testing.assert_close(
+    assert config.output_mask.dtype == torch.bool
+    assert tuple(config.output_mask.shape) == (1, 2, 3)
+    assert torch.equal(
         config.output_mask,
-        torch.as_tensor(
-            source.values,
-            dtype=torch.float32,
-        ).unsqueeze(0),
+        (torch.as_tensor(source.values) != 0).unsqueeze(0),
     )
 
 
-def test_build_with_saved_mask_requires_output_shape():
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ]
-    )
-    config.output_mask = torch.ones(
-        2,
-        3,
-    )
+def test_build_with_saved_mask_requires_output_shape(
+    tmp_path,
+):
+    config = config_with_mask(write_mask(tmp_path, torch.ones(2, 3)))
 
     with pytest.raises(
         RuntimeError,
@@ -698,106 +646,49 @@ def test_build_with_saved_mask_requires_output_shape():
         )
 
 
-def test_resolve_output_mask_adds_channel_dimension():
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ]
-    )
-    config.output_mask = torch.ones(
-        2,
-        3,
-    )
+def test_resolve_output_mask_adds_channel_dimension(
+    tmp_path,
+):
+    config = config_with_mask(write_mask(tmp_path, torch.ones(2, 3)))
 
-    config._resove_output_mask(
-        (
-            4,
-            2,
-            3,
-        )
-    )
+    config._resolve_output_mask((4, 2, 3))
 
-    assert tuple(config.output_mask.shape) == (
-        1,
-        2,
-        3,
-    )
+    assert tuple(config.output_mask.shape) == (1, 2, 3)
 
 
-def test_resolve_output_mask_preserves_matching_channel_mask():
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ]
-    )
+def test_resolve_output_mask_preserves_matching_channel_mask(
+    tmp_path,
+):
+    config = config_with_mask(write_mask(tmp_path, torch.ones(4, 2, 3)))
 
-    original = torch.ones(
-        4,
-        2,
-        3,
-    )
-    config.output_mask = original
+    config._resolve_output_mask((4, 2, 3))
 
-    config._resove_output_mask(
-        (
-            4,
-            2,
-            3,
-        )
-    )
-
-    assert config.output_mask is original
+    assert tuple(config.output_mask.shape) == (4, 2, 3)
+    assert config.output_mask.all()
 
 
-def test_resolve_output_mask_rejects_dimension_count():
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ]
-    )
-    config.output_mask = torch.ones(
-        1,
-        1,
-        2,
-        3,
-    )
+def test_resolve_output_mask_rejects_dimension_count(
+    tmp_path,
+):
+    config = config_with_mask(write_mask(tmp_path, torch.ones(1, 1, 2, 3)))
 
     with pytest.raises(
         RuntimeError,
         match="same number of dimensions",
     ):
-        config._resove_output_mask(
-            (
-                2,
-                2,
-                3,
-            )
-        )
+        config._resolve_output_mask((2, 2, 3))
 
 
-def test_resolve_output_mask_rejects_spatial_mismatch():
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ]
-    )
-    config.output_mask = torch.ones(
-        1,
-        4,
-        5,
-    )
+def test_resolve_output_mask_rejects_spatial_mismatch(
+    tmp_path,
+):
+    config = config_with_mask(write_mask(tmp_path, torch.ones(1, 4, 5)))
 
     with pytest.raises(
         RuntimeError,
         match="non-channel dimensions",
     ):
-        config._resove_output_mask(
-            (
-                2,
-                2,
-                3,
-            )
-        )
+        config._resolve_output_mask((2, 2, 3))
 
 
 @pytest.mark.parametrize(
@@ -809,30 +700,16 @@ def test_resolve_output_mask_rejects_spatial_mismatch():
     ],
 )
 def test_resolve_output_mask_rejects_invalid_channel_count(
+    tmp_path,
     mask_channels,
 ):
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ]
-    )
-    config.output_mask = torch.ones(
-        mask_channels,
-        2,
-        3,
-    )
+    config = config_with_mask(write_mask(tmp_path, torch.ones(mask_channels, 2, 3)))
 
     with pytest.raises(
         RuntimeError,
         match="channel dimension",
     ):
-        config._resove_output_mask(
-            (
-                3,
-                2,
-                3,
-            )
-        )
+        config._resolve_output_mask((3, 2, 3))
 
 
 @pytest.mark.parametrize(
@@ -843,42 +720,21 @@ def test_resolve_output_mask_rejects_invalid_channel_count(
     ],
 )
 def test_resolve_output_mask_accepts_valid_channel_counts(
+    tmp_path,
     mask_channels,
 ):
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ]
-    )
-    config.output_mask = torch.ones(
-        mask_channels,
-        2,
-        3,
-    )
+    config = config_with_mask(write_mask(tmp_path, torch.ones(mask_channels, 2, 3)))
 
-    config._resove_output_mask(
-        (
-            3,
-            2,
-            3,
-        )
-    )
+    config._resolve_output_mask((3, 2, 3))
 
-    assert config.output_mask.shape[0] == (mask_channels)
+    assert config.output_mask.shape[0] == mask_channels
 
 
 def test_build_resolves_mask_before_constructing_pipeline(
+    tmp_path,
     monkeypatch,
 ):
-    config = LosspipelineConfig(
-        loss_pipeline=[
-            LossStepConfig(name="a"),
-        ]
-    )
-    config.output_mask = torch.ones(
-        2,
-        3,
-    )
+    config = config_with_mask(write_mask(tmp_path, torch.ones(2, 3)))
 
     constructor = Mock(return_value=object())
     monkeypatch.setattr(
@@ -888,19 +744,10 @@ def test_build_resolves_mask_before_constructing_pipeline(
 
     config.build(
         make_weights(),
-        output_shape=(
-            1,
-            2,
-            3,
-        ),
+        output_shape=(1, 2, 3),
     )
 
-    assert tuple(config.output_mask.shape) == (
-        1,
-        2,
-        3,
-    )
-
+    assert tuple(config.output_mask.shape) == (1, 2, 3)
     constructor.assert_called_once()
 
 
@@ -1085,7 +932,7 @@ def test_three_duplicate_step_names_are_unique():
     pipeline = config.build(make_weights())
 
     assert len(pipeline.steps) == 3
-    assert len(set(pipeline.steps)) == 2
+    assert len(set(pipeline.steps)) == 3
 
 
 def test_low_resolution_name_uses_kernel_size():
@@ -1662,3 +1509,6 @@ def test_non_generative_context_rejects_extra_sample_dimension():
             torch.ones_like(target),
             target,
         )
+
+
+LosspipelineConfig.output_mask = None

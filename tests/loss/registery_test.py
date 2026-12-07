@@ -61,7 +61,7 @@ class TestGetErrors:
         registry = Registery()
 
         with pytest.raises(
-            ValueError,
+            KeyError,
             match="missing not registered",
         ):
             registry.get("missing")
@@ -71,7 +71,7 @@ class TestGetErrors:
         registry.register("first")(ExampleClass)
         registry.register("second")(ExampleDataclass)
 
-        with pytest.raises(ValueError) as exc_info:
+        with pytest.raises(KeyError) as exc_info:
             registry.get("missing")
 
         message = str(exc_info.value)
@@ -84,7 +84,7 @@ class TestGetErrors:
         registry.register("example")(ExampleClass)
         original_modules = registry._modules.copy()
 
-        with pytest.raises(ValueError):
+        with pytest.raises(KeyError):
             registry.get("missing")
 
         assert registry._modules == original_modules
@@ -290,54 +290,18 @@ class TestGetRegularClass:
         assert result.name is None
         assert result.count == 1
 
-    def test_dictionary_passes_all_values_to_variadic_class(self):
-        registry = Registery()
-        registry.register("variadic")(VariadicClass)
-
-        config = {
-            "name": "test",
-            "count": 3,
-            "enabled": False,
-        }
-
-        result = registry.get(
-            "variadic",
-            config,
-        )
-
-        assert result.kwargs == config
-
     def test_unknown_keyword_argument_is_rejected(self):
         registry = Registery()
         registry.register("example")(ExampleClass)
 
         with pytest.raises(
-            TypeError,
-            match="unexpected keyword argument",
+            ValueError,
+            match="Unknown arguments",
         ):
             registry.get(
                 "example",
                 {
                     "unknown": "value",
-                },
-            )
-
-    def test_constructor_exception_propagates(self):
-        class FailingClass:
-            def __init__(self, **kwargs):
-                raise RuntimeError("construction failed")
-
-        registry = Registery()
-        registry.register("failing")(FailingClass)
-
-        with pytest.raises(
-            RuntimeError,
-            match="construction failed",
-        ):
-            registry.get(
-                "failing",
-                {
-                    "value": 1,
                 },
             )
 
@@ -359,84 +323,88 @@ class TestGetRegularClass:
         assert config == original
 
 
-class TestGetNonDictionaryConfig:
-    def test_none_is_passed_positionally(self):
+class TestRegister:
+    def test_non_string_name_raises_type_error(self):
         registry = Registery()
-        registry.register("positional")(PositionalConfigClass)
 
-        result = registry.get(
-            "positional",
-            None,
-        )
+        with pytest.raises(TypeError, match="Name must be string"):
+            registry.register(1)
 
-        assert result.config is None
-
-    def test_omitted_config_passes_none_positionally(self):
+    def test_empty_name_raises_value_error(self):
         registry = Registery()
-        registry.register("positional")(PositionalConfigClass)
 
-        result = registry.get("positional")
+        with pytest.raises(ValueError, match="cannot be empty"):
+            registry.register("")
 
-        assert result.config is None
-
-    @pytest.mark.parametrize(
-        "config",
-        [
-            "value",
-            1,
-            1.5,
-            [1, 2],
-            ("a", "b"),
-            object(),
-        ],
-    )
-    def test_non_dictionary_config_is_passed_positionally(
-        self,
-        config,
-    ):
+    def test_duplicate_name_raises_value_error(self):
         registry = Registery()
-        registry.register("positional")(PositionalConfigClass)
+        registry.register("example")(ExampleClass)
 
-        result = registry.get(
-            "positional",
-            config,
-        )
+        with pytest.raises(ValueError, match="already registered"):
+            registry.register("example")(ExampleDataclass)
 
-        assert result.config is config
-
-    def test_dataclass_instance_is_passed_positionally(self):
+    def test_non_class_raises_type_error(self):
         registry = Registery()
-        registry.register("positional")(PositionalConfigClass)
-        config = ExampleDataclass(
-            name="test",
-            count=2,
-        )
 
-        result = registry.get(
-            "positional",
-            config,
-        )
+        with pytest.raises(TypeError, match="Can only register classes"):
+            registry.register("function")(lambda: None)
 
-        assert result.config is config
-
-    def test_namespace_is_passed_positionally(self):
+    def test_decorator_returns_class_unchanged(self):
         registry = Registery()
-        registry.register("positional")(PositionalConfigClass)
-        config = SimpleNamespace(
-            name="test",
-            count=2,
-        )
 
-        result = registry.get(
-            "positional",
-            config,
-        )
+        decorated = registry.register("example")(ExampleClass)
 
-        assert result.config is config
+        assert decorated is ExampleClass
 
-    def test_none_fails_for_no_argument_constructor(self):
+    def test_registered_class_is_stored_under_name(self):
         registry = Registery()
-        registry.register("no_argument")(NoArgumentClass)
+        registry.register("example")(ExampleClass)
 
-        with pytest.raises(TypeError):
-            registry.get("no_argument")
+        assert registry._modules["example"] is ExampleClass
+
+
+class TestAvailable:
+    def test_empty_registry_has_no_names(self):
+        assert Registery().available() == []
+
+    def test_available_lists_names_in_registration_order(self):
+        registry = Registery()
+        registry.register("first")(ExampleClass)
+        registry.register("second")(ExampleDataclass)
+
+        assert registry.available() == ["first", "second"]
+
+
+class TestGetEdgeCases:
+    def test_missing_name_error_includes_requested_name(self):
+        registry = Registery()
+        registry.register("example")(ExampleClass)
+
+        with pytest.raises(KeyError, match="missing not registered"):
+            registry.get("missing")
+
+    def test_none_config_constructs_regular_class_with_defaults(self):
+        registry = Registery()
+        registry.register("example")(ExampleClass)
+
+        result = registry.get("example", None)
+
+        assert result.name is None
+        assert result.count == 1
+
+    def test_none_config_constructs_dataclass_with_defaults(self):
+        registry = Registery()
+        registry.register("default")(DefaultDataclass)
+
+        result = registry.get("default", None)
+
+        assert result == DefaultDataclass()
+
+    def test_get_returns_new_instance_each_call(self):
+        registry = Registery()
+        registry.register("example")(ExampleClass)
+
+        first = registry.get("example", {"name": "a"})
+        second = registry.get("example", {"name": "a"})
+
+        assert first is not second
