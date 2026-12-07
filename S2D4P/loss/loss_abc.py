@@ -1,14 +1,14 @@
 import abc
 import torch
 import torch.nn as nn
-from typing import Literal
+from typing import Literal, final
 
 from S2D4P.core.core_abc import GenerativeContext
 
 Reduction = Literal["mean", "sum"]
 
 
-class lossABC(nn.Module, abc.ABC):
+class LossABC(nn.Module, abc.ABC):
     """
     Abstract base class for loss functions.
 
@@ -23,15 +23,20 @@ class lossABC(nn.Module, abc.ABC):
     """
 
     generative_context: GenerativeContext
+    reduction: Reduction
 
-    generative_context: GenerativeContext
+    @final
+    def _check_reduction(self, reduction: str):
+        REDUCTIONS = ("mean", "sum")
+        if reduction not in REDUCTIONS:
+            raise ValueError(f"reduction must be one of {REDUCTIONS}, got {reduction!r}.")
 
     @abc.abstractmethod
     def forward(
         self,
         data: torch.Tensor,
         target: torch.Tensor,
-        print_loss=False,
+        print_loss: bool =False,
     ) -> torch.Tensor:
         """
         Compute the loss between model output and target data.

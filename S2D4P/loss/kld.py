@@ -1,8 +1,9 @@
 import torch
 from torch.distributions import Normal, kl_divergence
+import torch.nn as nn
 import dataclasses
 
-from S2D4P.loss.loss_abc import lossABC, Reduction
+from S2D4P.loss.loss_abc import Reduction
 
 
 from S2D4P.architectures.normalized_flows import NormalizedFlowModel
@@ -118,7 +119,7 @@ class BetaAnnealing:
             )
 
 
-class KLD(lossABC):
+class KLD(nn.Module):
     """
     Compute Kullback-Leibler divergence for a variational latent distribution.
 

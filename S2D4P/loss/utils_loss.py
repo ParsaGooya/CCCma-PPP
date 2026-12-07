@@ -5,7 +5,7 @@ import xarray as xr
 from typing import Literal
 
 from S2D4P.loss.loss import Losspipeline
-from S2D4P.loss.loss_abc import lossABC, Reduction
+from S2D4P.loss.loss_abc import LossABC, Reduction
 
 from S2D4P.core.core_abc import GenerativeContext
 
@@ -14,7 +14,7 @@ CovarianceDim = Literal["spatial", "channel"]
 
 
 @Losspipeline.register("mse")
-class WeightedMSE(lossABC):
+class WeightedMSE(LossABC):
     """
     Compute weighted mean squared error.
 
@@ -96,6 +96,7 @@ class WeightedMSE(lossABC):
             dimensions.
         """
         super().__init__()
+        self._check_reduction(reduction)
         self.reduction = reduction
         self.hyperparam = hyperparam
         self.min_threshold = min_threshold
@@ -308,7 +309,7 @@ class WeightedMSE(lossABC):
 
 
 @Losspipeline.register("crps")
-class WeightedCRPS(lossABC):
+class WeightedCRPS(LossABC):
     """
     Compute weighted continuous ranked probability score.
 
@@ -373,6 +374,7 @@ class WeightedCRPS(lossABC):
             dimensions.
         """
         super().__init__()
+        self._check_reduction(reduction)
         self.reduction = reduction
         self.num_output_dimensions = num_output_dimensions
         self.low_ress_kernel_size = low_ress_kernel_size
@@ -596,7 +598,7 @@ class WeightedCRPS(lossABC):
 
 
 @Losspipeline.register("frobenius_norm")
-class Frobenius_norm(lossABC):
+class Frobenius_norm(LossABC):
     """
     Measure covariance mismatch using the Frobenius norm.
 
@@ -645,7 +647,7 @@ class Frobenius_norm(lossABC):
             ``"channel"`` features.
         """
         super().__init__()
-
+        self._check_reduction(reduction)
         self.covariance_dim = covariance_dim
         self.num_output_dimensions = num_output_dimensions
         self.reduction = reduction
