@@ -1193,31 +1193,29 @@ def test_frobenius_invalid_reduction_is_rejected():
 
 
 def test_frobenius_spatial():
-    with pytest.raises(ValueError):
-        result = FrobeniusNorm(
-            w2d(),
-            num_output_dimensions=3,
-            covariance_dim="spatial",
-        )(
-            torch.randn(5, 1, 3, 4),
-            torch.randn(5, 1, 3, 4),
-        )
+    result = FrobeniusNorm(
+        w2d(),
+        num_output_dimensions=3,
+        covariance_dim="spatial",
+    )(
+        torch.randn(5, 1, 3, 4),
+        torch.randn(5, 1, 3, 4),
+    )
 
-        assert result >= 0
+    assert result >= 0
 
 
 def test_frobenius_spatial_multiple_channels():
-    with pytest.raises(ValueError):
-        result = FrobeniusNorm(
-            w2d(),
-            num_output_dimensions=3,
-            covariance_dim="spatial",
-        )(
-            torch.randn(5, 2, 3, 4),
-            torch.randn(5, 2, 3, 4),
-        )
+    result = FrobeniusNorm(
+        w2d(),
+        num_output_dimensions=3,
+        covariance_dim="spatial",
+    )(
+        torch.randn(5, 2, 3, 4),
+        torch.randn(5, 2, 3, 4),
+    )
 
-        assert result >= 0
+    assert result >= 0
 
 
 def test_frobenius_channel():
@@ -1234,31 +1232,29 @@ def test_frobenius_channel():
 
 
 def test_frobenius_sum():
-    with pytest.raises(ValueError):
-        result = FrobeniusNorm(
-            w2d(),
-            num_output_dimensions=3,
-            reduction="sum",
-        )(
-            torch.randn(5, 1, 3, 4),
-            torch.randn(5, 1, 3, 4),
-        )
+    result = FrobeniusNorm(
+        w2d(),
+        num_output_dimensions=3,
+        reduction="sum",
+    )(
+        torch.randn(5, 1, 3, 4),
+        torch.randn(5, 1, 3, 4),
+    )
 
-        assert result >= 0
+    assert result >= 0
 
 
 def test_frobenius_uppercase_mean():
-    with pytest.raises(ValueError):
-        result = FrobeniusNorm(
-            w2d(),
-            num_output_dimensions=3,
-            reduction="MEAN",
-        )(
-            torch.randn(5, 1, 3, 4),
-            torch.randn(5, 1, 3, 4),
-        )
+    result = FrobeniusNorm(
+        w2d(),
+        num_output_dimensions=3,
+        reduction="MEAN",
+    )(
+        torch.randn(5, 1, 3, 4),
+        torch.randn(5, 1, 3, 4),
+    )
 
-        assert result >= 0
+    assert result >= 0
 
 
 def test_frobenius_identical_inputs_produce_zero():
@@ -1280,7 +1276,7 @@ def test_frobenius_identical_inputs_produce_zero():
 
 
 def test_frobenius_shape_mismatch():
-    with pytest.raises(UnboundLocalError):
+    with pytest.raises(RuntimeError, match="same shape"):
         make_frobenius()(
             d(),
             torch.zeros(1),
@@ -1407,3 +1403,298 @@ def test_frobenius_print(capsys):
     )
 
     assert "FLN" in capsys.readouterr().out
+
+
+def test_mse_lowres_channels_uses_avg_pool1d_and_keeps_channel_axis():
+    loss = WeightedMSE(
+        w_channels_1(),
+        num_output_dimensions=2,
+        low_ress_kernel_size=3,
+    )
+
+    assert loss.average_pool is F.avg_pool1d
+    assert loss.weights.shape == (1, 3, 2)
+
+
+def test_mse_print_lowres(capsys):
+    make_mse(low_ress_kernel_size=3)(
+        d(),
+        t(),
+        print_loss=True,
+    )
+
+    assert "MSE_lowres" in capsys.readouterr().out
+
+
+def test_mse_lowres_non_generative_downsamples_mask():
+    result = make_mse(low_ress_kernel_size=3)(
+        d(),
+        t(),
+        target_mask=mask(),
+    )
+
+    assert torch.isfinite(result)
+
+
+def test_mse_lowres_generative_without_mask():
+    loss = WeightedMSE(
+        w2d(),
+        num_output_dimensions=3,
+        low_ress_kernel_size=3,
+        generative_context=mse_generative_context(),
+    )
+
+    data = torch.randn(3, 2, 1, 3, 4)
+    target = torch.zeros_like(data)
+
+    result = loss(data, target)
+
+    assert torch.isfinite(result)
+
+
+def test_mse_lowres_generative_flattens_matching_mask():
+    loss = WeightedMSE(
+        w2d(),
+        num_output_dimensions=3,
+        low_ress_kernel_size=3,
+        generative_context=mse_generative_context(),
+    )
+
+    data = torch.randn(3, 2, 1, 3, 4)
+    target = torch.zeros_like(data)
+    target_mask = torch.ones_like(data)
+
+    result = loss(
+        data,
+        target,
+        target_mask=target_mask,
+    )
+
+    assert torch.isfinite(result)
+
+
+def test_mse_lowres_generative_keeps_mask_when_shape_differs():
+    loss = WeightedMSE(
+        w2d(),
+        num_output_dimensions=3,
+        low_ress_kernel_size=3,
+        generative_context=mse_generative_context(),
+    )
+
+    data = torch.randn(3, 2, 1, 3, 4)
+    target = torch.zeros_like(data)
+    target_mask = torch.ones(6, 1, 3, 4)
+
+    result = loss(
+        data,
+        target,
+        target_mask=target_mask,
+    )
+
+    assert torch.isfinite(result)
+
+
+def _mask_with_zero_corner():
+    target_mask = torch.ones(2, 1, 3, 4)
+    target_mask[:, :, 0, 0] = 0
+    return target_mask
+
+
+def test_mse_sum_mask_excludes_values():
+    result = WeightedMSE(
+        w2d(),
+        num_output_dimensions=3,
+        reduction="sum",
+    )(
+        torch.ones(2, 1, 3, 4),
+        torch.zeros(2, 1, 3, 4),
+        target_mask=_mask_with_zero_corner(),
+    )
+
+    assert result.item() == pytest.approx(11.0)
+
+
+def test_mse_aggregate_invalid_reduction_raises():
+    loss = make_mse()
+    loss.reduction = "median"
+
+    with pytest.raises(NotImplementedError):
+        loss._aggregate(
+            torch.ones(2, 1, 3, 4),
+            None,
+        )
+
+
+def test_crps_lowres_uses_avg_pool1d():
+    loss = WeightedCRPS(
+        w1d(),
+        num_output_dimensions=2,
+        low_ress_kernel_size=3,
+    )
+
+    assert loss.average_pool is F.avg_pool1d
+
+
+def test_crps_lowres_forward_without_mask():
+    loss = WeightedCRPS(
+        w2d(),
+        num_output_dimensions=3,
+        low_ress_kernel_size=3,
+        generative_context=crps_context(),
+    )
+
+    result = loss(
+        ens(),
+        t(),
+    )
+
+    assert torch.isfinite(result)
+
+
+def test_crps_lowres_forward_with_mask():
+    loss = WeightedCRPS(
+        w2d(),
+        num_output_dimensions=3,
+        low_ress_kernel_size=3,
+        generative_context=crps_context(),
+    )
+
+    result = loss(
+        ens(),
+        t(),
+        target_mask=torch.ones_like(t()),
+    )
+
+    assert torch.isfinite(result)
+
+
+def test_crps_print_lowres(capsys):
+    WeightedCRPS(
+        w2d(),
+        num_output_dimensions=3,
+        low_ress_kernel_size=3,
+        generative_context=crps_context(),
+    )(
+        ens(),
+        t(),
+        print_loss=True,
+    )
+
+    assert "CRPS_lowres" in capsys.readouterr().out
+
+
+def test_crps_generative_mask_shape_differs_is_not_flattened():
+    loss = WeightedCRPS(
+        w2d(),
+        num_output_dimensions=3,
+        generative_context=crps_generative_context(),
+    )
+
+    data = torch.randn(4, 3, 2, 1, 3, 4)
+    target = torch.randn(3, 2, 1, 3, 4)
+    target_mask = torch.ones(6, 1, 3, 4)
+
+    result = loss(
+        data,
+        target,
+        target_mask=target_mask,
+    )
+
+    assert torch.isfinite(result)
+
+
+def test_crps_aggregate_invalid_reduction_raises():
+    loss = WeightedCRPS(
+        w2d(),
+        num_output_dimensions=3,
+        generative_context=crps_context(),
+    )
+    loss.reduction = "median"
+
+    with pytest.raises(NotImplementedError):
+        loss._aggregate(
+            torch.ones(2, 1, 3, 4),
+            None,
+        )
+
+
+def test_frobenius_uppercase_covariance_dim_is_accepted():
+    loss = make_frobenius(covariance_dim="SPATIAL")
+
+    assert loss.covariance_dim == "SPATIAL"
+
+    result = loss(
+        torch.randn(5, 1, 3, 4),
+        torch.randn(5, 1, 3, 4),
+    )
+
+    assert torch.isfinite(result)
+
+
+def test_frobenius_uppercase_channel_covariance_forward():
+    result = make_frobenius(covariance_dim="CHANNEL")(
+        torch.randn(5, 2, 3, 4),
+        torch.randn(5, 2, 3, 4),
+    )
+
+    assert torch.isfinite(result)
+
+
+def test_frobenius_invalid_covariance_dim_raises():
+    with pytest.raises(ValueError, match="covariance_dim"):
+        make_frobenius(covariance_dim="time")
+
+
+def test_frobenius_single_spatial_observation_raises():
+    with pytest.raises(ValueError, match="at least 2 observations"):
+        make_frobenius()(
+            torch.randn(1, 1, 3, 4),
+            torch.randn(1, 1, 3, 4),
+        )
+
+
+def test_frobenius_single_batch_channel_covariance_is_allowed():
+    result = make_frobenius(covariance_dim="channel")(
+        torch.randn(1, 2, 3, 4),
+        torch.randn(1, 2, 3, 4),
+    )
+
+    assert torch.isfinite(result)
+
+
+def test_frobenius_channel_identical_inputs_produce_zero():
+    data = torch.randn(5, 2, 3, 4)
+
+    result = make_frobenius(covariance_dim="channel")(
+        data,
+        data.clone(),
+    )
+
+    assert result.item() == pytest.approx(0.0, abs=1e-6)
+
+
+def test_frobenius_generator_channel_covariance():
+    context = make_context(generator=True)
+
+    target = torch.randn(5, 2, 3, 4)
+    data = torch.randn(4, 5, 2, 3, 4)
+
+    result = FrobeniusNorm(
+        w2d(),
+        num_output_dimensions=3,
+        covariance_dim="channel",
+        generative_context=context,
+    )(
+        data,
+        target,
+    )
+
+    assert torch.isfinite(result)
+
+
+def test_frobenius_aggregate_invalid_reduction_raises():
+    loss = make_frobenius()
+    loss.reduction = "median"
+
+    with pytest.raises(NotImplementedError):
+        loss._aggregate(torch.tensor(1.0))
