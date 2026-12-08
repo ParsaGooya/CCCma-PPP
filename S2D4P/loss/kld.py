@@ -50,13 +50,11 @@ class BetaAnnealing:
         self.built = False
         if self.beta_min < 0:
             raise ValueError(f"beta_min must be non-negative, got {self.beta_min}.")
-        
         if self.beta < self.beta_min:
             raise ValueError("beta must be >= beta_min.")
 
         if self.num_epoch_to_warmup == 0 and self.num_epochs_to_hold > 0:
             raise ValueError("num_epochs_to_hold requires num_epoch_to_warmup > 0.")
-
 
     def build(self, num_batches):
         """
@@ -145,8 +143,8 @@ class KLD(nn.Module):
             Reduction applied to the calculated divergence.
         """
         super().__init__()
-        
-        if reduction not in Reduction:
+
+        if reduction not in ("mean", "sum"):
             raise ValueError(f"Unsupported reduction for KLD: {reduction!r}.")
         self.reduction = reduction
 
@@ -206,7 +204,9 @@ class KLD(nn.Module):
         if prior_flow is None:
             if all([cond_mu is not None, cond_log_var is not None]):
                 if cond_mu.shape != cond_log_var.shape:
-                    raise ValueError("cond_mu and cond_log_var must have the same shape.")
+                    raise ValueError(
+                        "cond_mu and cond_log_var must have the same shape."
+                    )
                 cond_var = torch.exp(cond_log_var) + 1e-4
                 KLD = kl_divergence(
                     Normal(mu, torch.sqrt(var)), Normal(cond_mu, torch.sqrt(cond_var))

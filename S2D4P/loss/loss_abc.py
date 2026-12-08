@@ -29,14 +29,16 @@ class LossABC(nn.Module, abc.ABC):
     def _check_reduction(self, reduction: str):
         REDUCTIONS = ("mean", "sum")
         if reduction not in REDUCTIONS:
-            raise ValueError(f"reduction must be one of {REDUCTIONS}, got {reduction!r}.")
+            raise ValueError(
+                f"reduction must be one of {REDUCTIONS}, got {reduction!r}."
+            )
 
     @abc.abstractmethod
     def forward(
         self,
         data: torch.Tensor,
         target: torch.Tensor,
-        print_loss: bool =False,
+        print_loss: bool = False,
     ) -> torch.Tensor:
         """
         Compute the loss between model output and target data.

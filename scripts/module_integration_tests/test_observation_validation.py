@@ -10,29 +10,25 @@ from typing import Literal, Any, Optional
 from datetime import datetime
 from dataclasses import dataclass
 
-# Import actual TrainDatasetConfig from S2D4P
+
 try:
     from S2D4P.train.dataset import TrainDatasetConfig
     from S2D4P.data.utils import add_lead_times
 
     CCCMA_AVAILABLE = True
 except ImportError:
-    # For testing without full S2D4P installation, provide mock add_lead_times
     TrainDatasetConfig = None
     CCCMA_AVAILABLE = False
     print("Can't import S2D4P")
 
     def add_lead_times(init_times, lead_times, resolution="month"):
-        """Mock implementation for testing when S2D4P unavailable."""
         result = []
 
         for init_t, lead_t in zip(init_times, lead_times):
             lead_t = int(lead_t)
 
-            # Handle cftime datetime objects
             if isinstance(init_t, cftime.datetime):
                 if resolution == "month":
-                    # Add months to cftime datetime
                     new_month = init_t.month + lead_t
                     new_year = init_t.year + (new_month - 1) // 12
                     new_month = ((new_month - 1) % 12) + 1
@@ -46,8 +42,7 @@ except ImportError:
                             init_t.second,
                         )
                     )
-                else:  # day
-                    # Add days to cftime datetime
+                else:
                     ts = pd.Timestamp(str(init_t))
                     new_ts = ts + pd.Timedelta(days=lead_t)
                     result.append(
@@ -61,10 +56,9 @@ except ImportError:
                         )
                     )
             else:
-                # Handle numpy datetime64
                 if resolution == "month":
                     result.append(pd.Timestamp(init_t) + pd.DateOffset(months=lead_t))
-                else:  # day
+                else:
                     result.append(pd.Timestamp(init_t) + pd.Timedelta(days=lead_t))
 
         return np.array(result)
@@ -75,8 +69,6 @@ lead_time_unit = Literal["day", "month"]
 
 @dataclass
 class ValidationRange:
-    """Configuration for observation time validation range."""
-
     min_lead_time: int
     max_lead_time: int
     resolution: lead_time_unit
@@ -91,15 +83,12 @@ class ValidationRange:
 
 @dataclass
 class ValidationConfig:
-    """Configuration for observation validation."""
-
     output_dir: Path
     ranges: list[ValidationRange]
     sample_init_times: Optional[np.ndarray] = None
     sampling_dims: Optional[dict[str, Any]] = None
 
     def to_dict(self) -> dict:
-        """Convert config to JSON-serializable dict."""
         return {
             "output_dir": str(self.output_dir),
             "sampling_dims": self.sampling_dims,
@@ -119,8 +108,6 @@ class ValidationConfig:
 
 
 class ObservationValidator:
-    """Validate observation times for dataset configurations."""
-
     def __init__(self, config: ValidationConfig):
         self.config = config
         self.config.output_dir.mkdir(parents=True, exist_ok=True)
@@ -128,20 +115,16 @@ class ObservationValidator:
         self.results = {}
 
     def _setup_logger(self) -> logging.Logger:
-        """Setup logging to file and console."""
         logger = logging.getLogger("ObservationValidator")
         logger.setLevel(logging.INFO)
 
-        # File handler
         log_path = self.config.output_dir / "validation.log"
         fh = logging.FileHandler(log_path)
         fh.setLevel(logging.INFO)
 
-        # Console handler
         ch = logging.StreamHandler()
         ch.setLevel(logging.INFO)
 
-        # Formatter
         formatter = logging.Formatter(
             "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
         )
@@ -157,22 +140,18 @@ class ObservationValidator:
         validation_range: ValidationRange,
         init_times: Optional[np.ndarray] = None,
     ) -> dict[str, Any]:
-        """Validate observation times for a specific range."""
         self.logger.info(f"Validating range: {validation_range.description}")
 
-        # Use provided init_times or config sample
         if init_times is None:
             if self.config.sample_init_times is None:
                 self.logger.warning("No init_times provided and none in config")
                 return {}
             init_times = self.config.sample_init_times
 
-        # Create lead times for this range
         lead_times_range = np.arange(
             validation_range.min_lead_time, validation_range.max_lead_time + 1
         )
 
-        # Tile/repeat lead_times to match length of init_times
         num_repeats = len(init_times) // len(lead_times_range)
         remainder = len(init_times) % len(lead_times_range)
         lead_times = np.tile(lead_times_range, num_repeats)
@@ -180,12 +159,10 @@ class ObservationValidator:
             lead_times = np.concatenate([lead_times, lead_times_range[:remainder]])
 
         try:
-            # Calculate observation times using S2D4P function
             obs_times = add_lead_times(
                 init_times, lead_times, validation_range.resolution
             )
 
-            # Create validation dataframe
             data = []
             for init_t, obs_t, lead_t in zip(init_times, obs_times, lead_times):
                 data.append(
@@ -199,7 +176,6 @@ class ObservationValidator:
 
             df = pd.DataFrame(data)
 
-            # Save CSV
             csv_path = (
                 self.config.output_dir
                 / f"validation_{validation_range.resolution}_{validation_range.min_lead_time}to{validation_range.max_lead_time}.csv"
@@ -236,7 +212,6 @@ class ObservationValidator:
         self,
         init_times: Optional[np.ndarray] = None,
     ) -> list[dict[str, Any]]:
-        """Validate all configured ranges."""
         self.logger.info(f"Starting validation of {len(self.config.ranges)} ranges")
         self.logger.info(f"Sampling dimensions: {self.config.sampling_dims}")
 
@@ -249,7 +224,6 @@ class ObservationValidator:
         return results
 
     def generate_summary_report(self, results: list[dict]) -> dict[str, Any]:
-        """Generate comprehensive summary report."""
         report = {
             "timestamp": datetime.now().isoformat(),
             "config": self.config.to_dict(),
@@ -261,7 +235,6 @@ class ObservationValidator:
             },
         }
 
-        # Save report
         report_path = self.config.output_dir / "validation_report.json"
         with report_path.open("w") as f:
             json.dump(report, f, indent=2, default=str)
@@ -273,24 +246,8 @@ class ObservationValidator:
 
 
 class DatasetDimensionExtractor:
-    """Extract sampling dimensions from actual TrainDatasetConfig."""
-
     @staticmethod
     def extract_from_traindatasetconfig(config: TrainDatasetConfig) -> dict[str, Any]:
-        """
-        Extract dimensions from actual TrainDatasetConfig object.
-
-        Parameters
-        ----------
-        config : TrainDatasetConfig
-            Actual TrainDatasetConfig instance from S2D4P
-
-        Returns
-        -------
-        dict[str, Any]
-            Dictionary containing model_config, observation_config,
-            condition_config, lead_times_config, and their shapes
-        """
         dims = {
             "model": config.model,
             "observation": config.observation,
@@ -299,7 +256,6 @@ class DatasetDimensionExtractor:
             "condition_method": config.condition_method,
         }
 
-        # Extract shapes/dimensions from each config
         if hasattr(config.model, "data_shape"):
             dims["model_shape"] = config.model.data_shape
         if hasattr(config.model, "coords"):
@@ -325,7 +281,6 @@ class DatasetDimensionExtractor:
         start_date: str = "2020-01-01",
         frequency: str = "monthly",
     ) -> np.ndarray:
-        """Infer initialization times from number of samples."""
         start = pd.Timestamp(start_date)
 
         if frequency == "monthly":
@@ -339,21 +294,16 @@ class DatasetDimensionExtractor:
 
 
 def example_1_monthly_numpy():
-    """Example 1: Monthly lead times with numpy datetime64."""
     print("\n" + "=" * 60)
     print("EXAMPLE 1: Monthly Lead Times (numpy.datetime64)")
     print("=" * 60)
 
-    # Create initialization times (every month for a year)
     init_times = np.arange("2023-01-01", "2024-01-01", dtype="datetime64[M]")
 
-    # Create lead times (1 to 12 months)
     lead_times = np.arange(1, 13)
 
-    # Calculate observation times using S2D4P function
     observation_times = add_lead_times(init_times, lead_times, "month")
 
-    # Create DataFrame
     df = pd.DataFrame(
         {
             "init_time": pd.to_datetime(init_times),
@@ -363,7 +313,6 @@ def example_1_monthly_numpy():
         }
     )
 
-    # Create output directory and save
     output_dir = Path("/home/rna002/hall7/output/observation_validation_2")
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "obs_val_monthly_numpy.csv"
@@ -378,21 +327,16 @@ def example_1_monthly_numpy():
 
 
 def example_2_daily_numpy():
-    """Example 2: Daily lead times with numpy datetime64."""
     print("\n" + "=" * 60)
     print("EXAMPLE 2: Daily Lead Times (numpy.datetime64)")
     print("=" * 60)
 
-    # Create initialization times (daily for 30 days)
     init_times = np.arange("2023-01-01", "2023-01-31", dtype="datetime64[D]")
 
-    # Create lead times (1 to 10 days, repeated)
     lead_times = np.tile(np.arange(1, 11), len(init_times) // 10 + 1)[: len(init_times)]
 
-    # Calculate observation times using S2D4P function
     observation_times = add_lead_times(init_times, lead_times, "day")
 
-    # Create DataFrame
     df = pd.DataFrame(
         {
             "init_time": pd.to_datetime(init_times),
@@ -402,7 +346,6 @@ def example_2_daily_numpy():
         }
     )
 
-    # Create output directory and save
     output_dir = Path("/home/rna002/hall7/output/observation_validation_2")
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "obs_val_daily_numpy.csv"
@@ -417,12 +360,10 @@ def example_2_daily_numpy():
 
 
 def example_3_cftime():
-    """Example 3: Custom with cftime.datetime objects."""
     print("\n" + "=" * 60)
     print("EXAMPLE 3: Custom Initialization with cftime.datetime")
     print("=" * 60)
 
-    # Create cftime datetime objects (standard calendar)
     init_times = np.array(
         [
             cftime.DatetimeGregorian(2023, 1, 15, 0, 0, 0),
@@ -434,13 +375,10 @@ def example_3_cftime():
         dtype=object,
     )
 
-    # Custom lead times
     lead_times = np.array([1, 3, 5, 2, 4])
 
-    # Calculate observation times using S2D4P function
     observation_times = add_lead_times(init_times, lead_times, "day")
 
-    # Create DataFrame - handle cftime datetime objects
     init_times_col = [str(t) for t in init_times]
     observation_times_col = [str(t) for t in observation_times]
 
@@ -453,7 +391,6 @@ def example_3_cftime():
         }
     )
 
-    # Create output directory and save
     output_dir = Path("/home/rna002/hall7/output/observation_validation_2")
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "obs_val_cftime.csv"
@@ -467,12 +404,10 @@ def example_3_cftime():
 
 
 def example_4_cftime_noleap():
-    """Example 4: cftime.datetime with noleap (365-day) calendar."""
     print("\n" + "=" * 60)
     print("EXAMPLE 4: cftime.datetime with noleap Calendar")
     print("=" * 60)
 
-    # Create cftime datetime objects (noleap calendar - no February 29)
     init_times = np.array(
         [
             cftime.DatetimeNoLeap(2023, 1, 1, 0, 0, 0),
@@ -485,13 +420,10 @@ def example_4_cftime_noleap():
         dtype=object,
     )
 
-    # Lead times: 1 to 6 months
     lead_times = np.arange(1, 7)
 
-    # Calculate observation times using S2D4P function
     observation_times = add_lead_times(init_times, lead_times, "month")
 
-    # Create DataFrame - handle cftime datetime objects
     init_times_col = [str(t) for t in init_times]
     observation_times_col = [str(t) for t in observation_times]
 
@@ -504,7 +436,6 @@ def example_4_cftime_noleap():
         }
     )
 
-    # Create output directory and save
     output_dir = Path("/home/rna002/hall7/output/observation_validation_2")
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "obs_val_cftime_noleap.csv"
@@ -518,15 +449,12 @@ def example_4_cftime_noleap():
 
 
 def example_5_validation_ranges_40month():
-    """Example 5: Comprehensive 40-month validation ranges."""
     print("\n" + "=" * 70)
     print("EXAMPLE 5: 40-Month Validation Ranges")
     print("=" * 70)
 
-    # Create initialization times (40 months)
     init_times = np.arange("2020-01-01", "2023-05-01", dtype="datetime64[M]")
 
-    # Define multiple validation ranges for 40-month period
     ranges = [
         ValidationRange(1, 1, "month", "Lead time 1 month"),
         ValidationRange(1, 12, "month", "Full Year (12 months)"),
@@ -560,15 +488,12 @@ def example_5_validation_ranges_40month():
 
 
 def example_6_validation_ranges_60day():
-    """Example 6: Comprehensive 60-day validation ranges."""
     print("\n" + "=" * 70)
     print("EXAMPLE 6: 60-Day Validation Ranges")
     print("=" * 70)
 
-    # Create initialization times (60 days)
     init_times = np.arange("2023-01-01", "2023-03-01", dtype="datetime64[D]")
 
-    # Define multiple validation ranges for 60-day period
     ranges = [
         ValidationRange(1, 7, "day", "Weekly (7 days)"),
         ValidationRange(1, 14, "day", "Bi-weekly (14 days)"),
@@ -602,15 +527,12 @@ def example_6_validation_ranges_60day():
 
 
 def example_7_validation_ranges_mixed():
-    """Example 7: Mixed resolution validation ranges."""
     print("\n" + "=" * 70)
     print("EXAMPLE 7: Mixed Resolution Validation Ranges")
     print("=" * 70)
 
-    # Create initialization times (40 months)
     init_times = np.arange("2020-01-01", "2023-05-01", dtype="datetime64[M]")
 
-    # Define validation ranges with different time steps
     ranges = [
         ValidationRange(1, 3, "month", "Seasonal (3 months)"),
         ValidationRange(1, 6, "month", "Half-year (6 months)"),
@@ -645,15 +567,12 @@ def example_7_validation_ranges_mixed():
 
 
 def example_8_validation_ranges_advanced():
-    """Example 8: Advanced multi-range validation with complex lead times."""
     print("\n" + "=" * 70)
     print("EXAMPLE 8: Advanced Multi-Range Validation")
     print("=" * 70)
 
-    # Create initialization times
     init_times = np.arange("2020-01-01", "2023-05-01", dtype="datetime64[M]")
 
-    # Define comprehensive validation ranges
     ranges = [
         ValidationRange(1, 1, "month", "Immediate (LT=1)"),
         ValidationRange(1, 3, "month", "Short-term (LT=1-3)"),
@@ -688,7 +607,6 @@ def example_8_validation_ranges_advanced():
     print(f"  Successful: {report['summary']['successful']}")
     print(f"  Failed: {report['summary']['failed']}")
 
-    # Print detailed results
     print("\nDetailed Range Results:")
     for result in report["validation_results"]:
         if result.get("status") == "success":
@@ -704,13 +622,11 @@ if __name__ == "__main__":
     print("OBSERVATION VALIDATION WITH COMPREHENSIVE RANGES")
     print("=" * 70)
 
-    # Run original 4 examples
     example_1_monthly_numpy()
     example_2_daily_numpy()
     example_3_cftime()
     example_4_cftime_noleap()
 
-    # Run new comprehensive range examples
     example_5_validation_ranges_40month()
     example_6_validation_ranges_60day()
     example_7_validation_ranges_mixed()

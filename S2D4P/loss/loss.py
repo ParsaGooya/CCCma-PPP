@@ -82,7 +82,9 @@ class LosspipelineConfig:
             of loss terms, or the loss weights do not sum to one.
         """
         if self.reduction not in ("mean", "sum"):
-            raise ValueError(f"reduction must be 'mean' or 'sum', got {self.reduction!r}.")
+            raise ValueError(
+                f"reduction must be 'mean' or 'sum', got {self.reduction!r}."
+            )
 
         if len(self.loss_pipeline) == 0:
             raise ValueError("provide at least one loss term.")
@@ -458,8 +460,8 @@ class Losspipeline(nn.Module):
                 step_arguments_["print_loss"] = True
 
             loss = criterion(data, target, target_mask, **step_arguments_)
-            individual_losses [name] = loss.detach()
+            individual_losses[name] = loss.detach()
 
             total_loss = total_loss + loss * self.config.loss_weights[ind]
 
-        return total_loss, individual_losses 
+        return total_loss, individual_losses

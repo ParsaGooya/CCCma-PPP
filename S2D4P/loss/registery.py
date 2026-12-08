@@ -120,7 +120,9 @@ class Registery:
                 allowed = set(inspect.signature(cls).parameters)
                 unknown = set(config) - allowed
                 if unknown:
-                    raise ValueError(f"Unknown arguments for {name!r}: {sorted(unknown)}.")
+                    raise ValueError(
+                        f"Unknown arguments for {name!r}: {sorted(unknown)}."
+                    )
 
                 return cls(**config)
 

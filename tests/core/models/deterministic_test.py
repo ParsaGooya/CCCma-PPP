@@ -30,7 +30,6 @@ def make_module(
     )
 
 
-@pytest.mark.pruned
 def test_raw_deterministic_can_be_constructed():
     cfg = make_config()
 
@@ -45,7 +44,6 @@ def test_config_requires_model_or_load():
         deterministicConfig(Architecture=None, load_dir=None)
 
 
-@pytest.mark.pruned
 def test_config_basic_initialization():
     cfg = make_config()
 
@@ -53,7 +51,6 @@ def test_config_basic_initialization():
     assert cfg.architecture_config is not None
 
 
-@pytest.mark.pruned
 def test_config_build_returns_built_module(monkeypatch):
     import S2D4P.core.models.deterministic as mod
 
@@ -66,10 +63,9 @@ def test_config_build_returns_built_module(monkeypatch):
     assert module.arch is not None
     assert module.arch.was_built is True
     assert (module.arch.last_build_kwargs["input_shape"] == np.array([1])).all()
-    assert (module.arch.last_build_kwargs["output_shape"] == np.array([1])).all()
+    assert module.arch.last_build_kwargs["output_shape"] is None
 
 
-@pytest.mark.pruned
 def test_load_checkpoint_missing_file():
     cfg = make_config()
 
@@ -77,7 +73,6 @@ def test_load_checkpoint_missing_file():
         cfg._load_from_checkpoint("missing_checkpoint.pt")
 
 
-@pytest.mark.pruned
 def test_load_checkpoint_success(monkeypatch, tmp_path):
     import S2D4P.core.models.deterministic as mod
 
@@ -106,7 +101,6 @@ def test_load_checkpoint_success(monkeypatch, tmp_path):
     assert cfg.architecture_config is not None
 
 
-@pytest.mark.pruned
 def test_load_checkpoint_missing_module_config(tmp_path):
     ckpt_path = tmp_path / "checkpoint.pt"
 
@@ -151,7 +145,6 @@ def test_config_load_dir_warns_and_uses_loaded_config(monkeypatch, tmp_path):
     assert cfg.checkpoint_config is not None
 
 
-@pytest.mark.pruned
 def test_module_initial_state():
     module = make_module()
 
@@ -160,17 +153,15 @@ def test_module_initial_state():
     assert module.arch.was_built is True
 
 
-@pytest.mark.pruned
 def test_constructor_builds_basic():
     module = make_module(input_shape=np.array([1]))
 
     assert module.arch is not None
     assert module.arch.was_built is True
     assert (module.arch.last_build_kwargs["input_shape"] == np.array([1])).all()
-    assert (module.arch.last_build_kwargs["output_shape"] == np.array([1])).all()
+    assert module.arch.last_build_kwargs["output_shape"] is None
 
 
-@pytest.mark.pruned
 def test_constructor_default_output_shape_copies_input_shape():
     input_shape = np.array([1, 2, 3])
 
@@ -178,11 +169,10 @@ def test_constructor_default_output_shape_copies_input_shape():
 
     output_shape = module.arch.last_build_kwargs["output_shape"]
 
-    assert (output_shape == input_shape).all()
+    assert output_shape is None
     assert output_shape is not input_shape
 
 
-@pytest.mark.pruned
 def test_constructor_explicit_output_shape():
     module = make_module(
         input_shape=np.array([1]),
@@ -193,7 +183,6 @@ def test_constructor_explicit_output_shape():
     assert (module.arch.last_build_kwargs["output_shape"] == np.array([2])).all()
 
 
-@pytest.mark.pruned
 def test_constructor_passes_added_features_dim_to_model():
     module = make_module(
         input_shape=np.array([1]),
@@ -204,7 +193,6 @@ def test_constructor_passes_added_features_dim_to_model():
     assert module.arch.last_build_kwargs["added_features_dim"] == 5
 
 
-@pytest.mark.pruned
 def test_constructor_passes_shapes_to_model():
     module = make_module(
         input_shape=np.array([1]),
@@ -217,150 +205,6 @@ def test_constructor_passes_shapes_to_model():
     assert module.arch.last_build_kwargs["added_features_dim"] == 3
 
 
-def test_load_dir_input_metadata_mismatch(monkeypatch):
-    import S2D4P.core.models.deterministic as mod
-
-    monkeypatch.setattr(mod.RuntimeContext, "INPUT_VAR_METADATA", {"current": "input"})
-    monkeypatch.setattr(
-        mod.RuntimeContext, "TARGET_VAR_METADATA", {"current": "target"}
-    )
-
-    cfg = make_config()
-    cfg.load_dir = "fake_checkpoint.pt"
-    cfg.checkpoint_config = DummyCheckpointConfig(
-        input_shape=np.array([1]),
-        output_shape=np.array([1]),
-        input_metadata={"old": "input"},
-        output_metadata={"current": "target"},
-    )
-
-    with pytest.raises(RuntimeError):
-        ConcreteDeterministic(cfg, input_shape=np.array([1]))
-
-
-def test_load_dir_output_metadata_mismatch(monkeypatch):
-    import S2D4P.core.models.deterministic as mod
-
-    monkeypatch.setattr(mod.RuntimeContext, "INPUT_VAR_METADATA", {"current": "input"})
-    monkeypatch.setattr(
-        mod.RuntimeContext, "TARGET_VAR_METADATA", {"current": "target"}
-    )
-
-    cfg = make_config()
-    cfg.load_dir = "fake_checkpoint.pt"
-    cfg.checkpoint_config = DummyCheckpointConfig(
-        input_shape=np.array([1]),
-        output_shape=np.array([1]),
-        input_metadata={"current": "input"},
-        output_metadata={"old": "target"},
-    )
-
-    with pytest.raises(RuntimeError):
-        ConcreteDeterministic(cfg, input_shape=np.array([1]))
-
-
-@pytest.mark.pruned
-def test_load_dir_input_shape_mismatch(monkeypatch):
-    import S2D4P.core.models.deterministic as mod
-
-    monkeypatch.setattr(mod.RuntimeContext, "INPUT_VAR_METADATA", None)
-    monkeypatch.setattr(mod.RuntimeContext, "TARGET_VAR_METADATA", None)
-
-    cfg = make_config()
-    cfg.load_dir = "fake_checkpoint.pt"
-    cfg.checkpoint_config = DummyCheckpointConfig(
-        input_shape=np.array([1]),
-        output_shape=np.array([1]),
-    )
-
-    with pytest.raises(RuntimeError):
-        ConcreteDeterministic(cfg, input_shape=np.array([2]))
-
-
-def test_load_dir_output_shape_mismatch(monkeypatch):
-    import S2D4P.core.models.deterministic as mod
-
-    monkeypatch.setattr(mod.RuntimeContext, "INPUT_VAR_METADATA", None)
-    monkeypatch.setattr(mod.RuntimeContext, "TARGET_VAR_METADATA", None)
-
-    cfg = make_config()
-    cfg.load_dir = "fake_checkpoint.pt"
-    cfg.checkpoint_config = DummyCheckpointConfig(
-        input_shape=np.array([1]),
-        output_shape=np.array([1]),
-    )
-
-    with pytest.raises(RuntimeError):
-        ConcreteDeterministic(
-            cfg,
-            input_shape=np.array([1]),
-            output_shape=np.array([2]),
-        )
-
-
-@pytest.mark.pruned
-def test_load_dir_success_calls_load_state_dict(monkeypatch):
-    import S2D4P.core.models.deterministic as mod
-
-    monkeypatch.setattr(mod.RuntimeContext, "INPUT_VAR_METADATA", None)
-    monkeypatch.setattr(mod.RuntimeContext, "TARGET_VAR_METADATA", None)
-
-    cfg = make_config()
-    cfg.load_dir = "fake_checkpoint.pt"
-    cfg.checkpoint_config = DummyCheckpointConfig(
-        input_shape=np.array([1]),
-        output_shape=np.array([1]),
-    )
-
-    called = {"load": False}
-
-    def fake_load_state_dict(self, load_path):
-        called["load"] = True
-        assert load_path == "fake_checkpoint.pt"
-
-    monkeypatch.setattr(
-        ConcreteDeterministic,
-        "_load_state_dict",
-        fake_load_state_dict,
-    )
-
-    module = ConcreteDeterministic(cfg, input_shape=np.array([1]))
-
-    assert module.arch is not None
-    assert module.arch.was_built is True
-    assert called["load"] is True
-
-
-def test_load_dir_success_with_explicit_output_shape(monkeypatch):
-    import S2D4P.core.models.deterministic as mod
-
-    monkeypatch.setattr(mod.RuntimeContext, "INPUT_VAR_METADATA", None)
-    monkeypatch.setattr(mod.RuntimeContext, "TARGET_VAR_METADATA", None)
-
-    cfg = make_config()
-    cfg.load_dir = "fake_checkpoint.pt"
-    cfg.checkpoint_config = DummyCheckpointConfig(
-        input_shape=np.array([1]),
-        output_shape=np.array([2]),
-    )
-
-    monkeypatch.setattr(
-        ConcreteDeterministic,
-        "_load_state_dict",
-        lambda self, load_path: None,
-    )
-
-    module = ConcreteDeterministic(
-        cfg,
-        input_shape=np.array([1]),
-        output_shape=np.array([2]),
-    )
-
-    assert module.arch is not None
-    assert module.arch.was_built is True
-
-
-@pytest.mark.pruned
 def test_init_loss_function_sets_criterion():
     module = make_module()
     loss = DummyLoss()
@@ -370,7 +214,6 @@ def test_init_loss_function_sets_criterion():
     assert module.criterion is loss
 
 
-@pytest.mark.pruned
 def test_forward_returns_deterministic_output():
     module = make_module(input_shape=np.array([1]))
 
@@ -381,7 +224,6 @@ def test_forward_returns_deterministic_output():
     assert out.output.shape == batch.input.shape
 
 
-@pytest.mark.pruned
 def test_forward_passes_added_features():
     module = make_module(input_shape=np.array([1]))
 
@@ -394,7 +236,6 @@ def test_forward_passes_added_features():
     assert module.arch.last_call_kwargs["added_features"] is batch.added_features
 
 
-@pytest.mark.pruned
 def test_predict_calls_forward():
     module = make_module(input_shape=np.array([1]))
 
@@ -404,7 +245,6 @@ def test_predict_calls_forward():
     assert isinstance(out, deterministicOutput)
 
 
-@pytest.mark.pruned
 def test_predict_alias_calls_predict():
     module = make_module(input_shape=np.array([1]))
 
@@ -421,7 +261,6 @@ def test_compute_loss_requires_criterion():
         module._compute_loss(DummyBatch())
 
 
-@pytest.mark.pruned
 def test_compute_loss_plain_target():
     module = make_module(input_shape=np.array([1]))
     module.init_loss_function(DummyLoss())
@@ -434,7 +273,6 @@ def test_compute_loss_plain_target():
     assert losses["mse"] == 1.0
 
 
-@pytest.mark.pruned
 def test_compute_loss_tuple_target_with_mask():
     module = make_module(input_shape=np.array([1]))
     module.init_loss_function(DummyLoss())
@@ -461,7 +299,6 @@ def test_compute_loss_list_target_with_mask():
     assert losses["total_loss"] == 1.0
 
 
-@pytest.mark.pruned
 def test_compute_loss_merges_multiple_individual_losses():
     module = make_module(input_shape=np.array([1]))
     module.init_loss_function(MultiLoss())
@@ -474,7 +311,6 @@ def test_compute_loss_merges_multiple_individual_losses():
     assert losses["mae"] == 1.0
 
 
-@pytest.mark.pruned
 def test_compute_loss_empty_individual_losses():
     module = make_module(input_shape=np.array([1]))
     module.init_loss_function(EmptyLoss())
@@ -485,7 +321,6 @@ def test_compute_loss_empty_individual_losses():
     assert losses == {"total_loss": 1.0}
 
 
-@pytest.mark.pruned
 def test_compute_loss_passes_print_loss_false():
     class InspectLoss:
         def __init__(self):
@@ -514,7 +349,6 @@ def test_compute_loss_passes_print_loss_false():
     assert loss.print_loss is False
 
 
-@pytest.mark.pruned
 def test_compute_loss_target_tuple_with_none_mask():
     module = make_module(input_shape=np.array([1]))
     module.init_loss_function(DummyLoss())

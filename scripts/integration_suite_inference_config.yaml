@@ -1,9 +1,8 @@
-experiment_dir: /space/hall7/sitestore/eccc/crd/cccma/users/rna002/output/S2D4P_tests/test1
+experiment_dir: /space/hall7/sitestore/eccc/crd/cccma/users/rna002/output/S2D4P_tests/test9
 
 writer:
   predictor:
     num_latent_samples: 10
-
   num_output_sampling: 1
 
 inference_loader:
@@ -11,3 +10,38 @@ inference_loader:
   inference_years_slice: [2020, 2020]
   num_data_workers: 0
   load: True
+
+  dataset:
+    forecast:
+      paths: /fs/site7/eccc/crd/cccma/users/rna002/output/inference_test_data
+      names: [tas] # Change to tas_std
+      preprocessing_pipeline:
+        preprocessors_list:
+          - name: anomalies
+            args:
+              dims: [time]
+      ensemble_mean: True
+      concat_dim: time
+      rename_dict:
+        year: time
+
+    reference:
+      paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/observations/ERA5/datetime
+      names: [tas]
+      preprocessing_pipeline:
+        preprocessors_list:
+          - name: anomalies
+            args:
+              dims: [time]
+              frequency: month
+      concat_dim: time
+
+    condition_method: static
+
+    condition:
+      paths: /space/hall7/sitestore/eccc/crd/cccma/users/rpg002/data/tas/dummy_mask
+      names:
+        - tas # Change to tas_std
+      preprocessing_pipeline:
+        preprocessors_list:
+          - name: flattener

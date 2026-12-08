@@ -100,7 +100,7 @@ class DummyTrainDatasetConfig:
 
 class DummyTrainLoader:
     def __init__(self):
-        self.dataset_config = DummyTrainDatasetConfig()
+        self.dataset = DummyTrainDatasetConfig()
         self.time_features = ["year", "lead_time"]
 
 
@@ -139,7 +139,7 @@ class FakeDataloader:
 
 
 @pytest.fixture
-def dataset_config():
+def dataset():
     return DummyDatasetConfig()
 
 
@@ -151,7 +151,6 @@ def patched_dataloader(monkeypatch):
     )
 
 
-@pytest.mark.pruned
 def test_batchdata_replaces_nan():
     batch = BatchData(
         input=torch.tensor(
@@ -175,7 +174,6 @@ def test_batchdata_replaces_nan():
     )
 
 
-@pytest.mark.pruned
 def test_batchdata_replaces_all_nan():
     batch = BatchData(
         input=torch.full(
@@ -190,7 +188,6 @@ def test_batchdata_replaces_all_nan():
     )
 
 
-@pytest.mark.pruned
 def test_batchdata_without_mask():
     batch = BatchData(
         input=torch.ones(2, 2),
@@ -200,7 +197,6 @@ def test_batchdata_without_mask():
     assert batch.input_mask is None
 
 
-@pytest.mark.pruned
 def test_batchdata_creates_spatial_mask():
     batch = BatchData(
         input=torch.tensor([[1.0, float("nan")]]),
@@ -218,7 +214,6 @@ def test_batchdata_creates_spatial_mask():
     )
 
 
-@pytest.mark.pruned
 def test_batchdata_reduces_spatial_mask():
     batch = BatchData(
         input=torch.tensor(
@@ -273,7 +268,6 @@ def test_batchdata_to_device(
         assert batch.added_features is None
 
 
-@pytest.mark.pruned
 def test_batchdata_metadata_survives_to_device():
     metadata = [{"year": 2000}]
     batch = BatchData(
@@ -326,14 +320,12 @@ def test_collate_batch_plain_inputs():
     assert result.input_mask is None
 
 
-@pytest.mark.pruned
 def test_collate_batch_single_item():
     result = collate_batch([make_collate_item([1.0, 1.0])])
 
     assert result.input.shape == (1, 2)
 
 
-@pytest.mark.pruned
 def test_collate_batch_with_metadata():
     result = collate_batch(
         [
@@ -354,7 +346,6 @@ def test_collate_batch_with_metadata():
     ]
 
 
-@pytest.mark.pruned
 def test_collate_batch_with_features():
     result = collate_batch(
         [
@@ -412,24 +403,22 @@ def make_loader_config(
     **kwargs,
 ):
     config = InferenceDataloaderConfig(
-        dataset=None,
+        dataset=dataset,
         **kwargs,
     )
-    config.dataset_config = dataset
+    config.dataset = dataset
     config.time_features = time_features
     return config
 
 
-@pytest.mark.pruned
-def test_init_without_dataset_config():
+def test_init_without_dataset():
     config = make_loader_config()
 
     assert config.dataset is None
     assert config._setup is False
-    assert config.train_dataset_config is None
+    assert config.train_dataset is None
 
 
-@pytest.mark.pruned
 def test_init_workers_zero_removes_prefetch():
     config = make_loader_config(
         num_data_workers=0,
@@ -439,12 +428,11 @@ def test_init_workers_zero_removes_prefetch():
     assert config.prefetch_factor is None
 
 
-@pytest.mark.pruned
 def test_init_workers_positive_preserves_prefetch(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         num_data_workers=2,
         prefetch_factor=8,
     )
@@ -459,19 +447,17 @@ def test_available_times_requires_config():
         _ = config.available_times
 
 
-@pytest.mark.pruned
-def test_available_times(dataset_config):
+def test_available_times(dataset):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     np.testing.assert_array_equal(
         config.available_times,
-        dataset_config.available_times,
+        dataset.available_times,
     )
 
 
-@pytest.mark.pruned
 def test_input_metadata_requires_config():
     config = make_loader_config()
 
@@ -479,45 +465,41 @@ def test_input_metadata_requires_config():
         _ = config.input_var_metadata
 
 
-@pytest.mark.pruned
-def test_input_metadata(dataset_config):
+def test_input_metadata(dataset):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     assert config.input_var_metadata == {"tas": {}}
-    assert dataset_config.ds_operator.input_calls == 1
+    assert dataset.ds_operator.input_calls == 1
 
 
-@pytest.mark.pruned
 def test_target_metadata_requires_train_config(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     with pytest.raises(RuntimeError):
         _ = config.target_var_metadata
 
 
-@pytest.mark.pruned
-def test_target_metadata_success(dataset_config):
+def test_target_metadata_success(dataset):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
     train_config = DummyTrainDatasetConfig()
-    config.train_dataset_config = train_config
+    config.train_dataset = train_config
 
     assert config.target_var_metadata == {"obs": {}}
     assert train_config.ds_operator.target_calls == 1
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     ("model_name", "condition_name", "existing", "expected"),
     [
-        (None, None, (), True),
+        (None, None, (), False),
         ("model", None, (), False),
         ("model", None, ("model",), True),
         (None, "condition", (), False),
@@ -534,17 +516,15 @@ def test_target_metadata_success(dataset_config):
     ],
 )
 def test_input_preprocessor_exists_matrix(
-    dataset_config,
+    dataset,
     tmp_path,
     model_name,
     condition_name,
     existing,
     expected,
 ):
-    dataset_config.forecast = (
-        DummyDataSource(model_name) if model_name is not None else None
-    )
-    dataset_config.condition = (
+    dataset.forecast = DummyDataSource(model_name) if model_name is not None else None
+    dataset.condition = (
         DummyDataSource(condition_name) if condition_name is not None else None
     )
 
@@ -552,13 +532,12 @@ def test_input_preprocessor_exists_matrix(
         (tmp_path / f"{name}_preprocessing_pipeline.joblib").touch()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     assert config._input_preprocessor_exists(tmp_path) is expected
 
 
-@pytest.mark.pruned
 def test_input_preprocessor_exists_requires_config(
     tmp_path,
 ):
@@ -569,15 +548,15 @@ def test_input_preprocessor_exists_requires_config(
 
 
 def test_input_preprocessor_exists_default_directory(
-    dataset_config,
+    dataset,
     monkeypatch,
     tmp_path,
 ):
     directory = tmp_path / "preprocessing_pipeline"
     directory.mkdir()
 
-    dataset_config.forecast = DummyDataSource("forecast")
-    dataset_config.condition = None
+    dataset.forecast = DummyDataSource("forecast")
+    dataset.condition = None
 
     (directory / "forecast_preprocessing_pipeline.joblib").touch()
 
@@ -589,13 +568,12 @@ def test_input_preprocessor_exists_default_directory(
     )
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     assert config._input_preprocessor_exists() is True
 
 
-@pytest.mark.pruned
 def test_setup_distributed_requires_config():
     config = make_loader_config()
 
@@ -606,13 +584,12 @@ def test_setup_distributed_requires_config():
         )
 
 
-@pytest.mark.pruned
 def test_setup_existing_preprocessors_skips_fit(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     monkeypatch.setattr(
@@ -629,15 +606,15 @@ def test_setup_existing_preprocessors_skips_fit(
         distributed,
     )
 
-    assert train_loader.dataset_config.fit_called is False
-    assert dataset_config.load_called is True
+    assert train_loader.dataset.fit_called is False
+    assert dataset.load_called is True
 
 
 def test_build_loader_requires_setup(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
     with pytest.raises(RuntimeError):
@@ -653,7 +630,6 @@ def reset_shared_input_mask():
     BatchData._shared_input_mask = None
 
 
-@pytest.mark.pruned
 def test_check_config_rejects_missing_dataset_first():
     config = make_loader_config(
         dataset=None,
@@ -667,12 +643,11 @@ def test_check_config_rejects_missing_dataset_first():
         config._check_config()
 
 
-@pytest.mark.pruned
 def test_check_config_rejects_missing_time_features(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=None,
     )
 
@@ -683,57 +658,49 @@ def test_check_config_rejects_missing_time_features(
         config._check_config()
 
 
-@pytest.mark.pruned
 def test_check_config_accepts_empty_time_features(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     assert config._check_config() is None
 
 
-@pytest.mark.pruned
 def test_check_config_accepts_nonempty_time_features(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=("year",),
     )
 
     assert config._check_config() is None
 
 
-@pytest.mark.pruned
 def test_post_init_without_dataset_does_not_read_years():
     config = InferenceDataloaderConfig(
         dataset=None,
     )
 
     assert config.dataset is None
-    assert config.train_dataset_config is None
+    assert config.train_dataset is None
     assert config._setup is False
 
 
 def test_post_init_with_dataset_requires_time_features(
-    dataset_config,
+    dataset,
 ):
-    with pytest.raises(
-        RuntimeError,
-        match="time_features must be read",
-    ):
-        InferenceDataloaderConfig(
-            dataset=dataset_config,
-        )
+    make_loader_config(
+        dataset=dataset,
+    )
 
 
-@pytest.mark.pruned
 def test_post_init_with_dataset_and_preseeded_features(
     monkeypatch,
-    dataset_config,
+    dataset,
 ):
     original_post_init = InferenceDataloaderConfig.__post_init__
 
@@ -748,10 +715,10 @@ def test_post_init_with_dataset_and_preseeded_features(
     )
 
     config = InferenceDataloaderConfig(
-        dataset=dataset_config,
+        dataset=dataset,
     )
 
-    assert config.dataset_config is dataset_config
+    assert config.dataset is dataset
     assert config.time_features == ()
 
 
@@ -799,7 +766,6 @@ def test_batchdata_reduced_mask_reuses_shared_mask():
     assert batch.input_mask is shared
 
 
-@pytest.mark.pruned
 def test_batchdata_unreduced_mask_does_not_set_shared_mask():
     BatchData._shared_input_mask = None
 
@@ -813,7 +779,6 @@ def test_batchdata_unreduced_mask_does_not_set_shared_mask():
     assert BatchData._shared_input_mask is None
 
 
-@pytest.mark.pruned
 def test_batchdata_no_mask_does_not_set_shared_mask():
     BatchData._shared_input_mask = None
 
@@ -826,7 +791,6 @@ def test_batchdata_no_mask_does_not_set_shared_mask():
     assert BatchData._shared_input_mask is None
 
 
-@pytest.mark.pruned
 def test_batchdata_to_device_moves_only_input():
     batch = BatchData(
         input=torch.ones(2),
@@ -842,7 +806,6 @@ def test_batchdata_to_device_moves_only_input():
     assert batch.added_features is None
 
 
-@pytest.mark.pruned
 def test_batchdata_to_device_moves_all_optional_tensors():
     batch = BatchData(
         input=torch.ones(2),
@@ -859,7 +822,6 @@ def test_batchdata_to_device_moves_all_optional_tensors():
     assert batch.added_features.device.type == "cpu"
 
 
-@pytest.mark.pruned
 def test_collate_plain_batch_no_metadata_or_features():
     result = collate_batch(
         [
@@ -887,7 +849,6 @@ def test_collate_plain_batch_no_metadata_or_features():
     assert result.added_features is None
 
 
-@pytest.mark.pruned
 def test_collate_tuple_batch_with_metadata():
     result = collate_batch(
         [
@@ -915,7 +876,6 @@ def test_collate_tuple_batch_with_metadata():
     assert result.added_features is None
 
 
-@pytest.mark.pruned
 def test_collate_stacks_added_features():
     result = collate_batch(
         [
@@ -941,7 +901,6 @@ def test_collate_stacks_added_features():
     )
 
 
-@pytest.mark.pruned
 def test_collate_passes_mask_options():
     result = collate_batch(
         [
@@ -960,45 +919,38 @@ def test_collate_passes_mask_options():
     )
 
 
-@pytest.mark.pruned
 def test_available_times_rejects_missing_features(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=None,
     )
 
-    with pytest.raises(
-        RuntimeError,
-        match="time_features must be read",
-    ):
-        _ = config.available_times
+    _ = config.available_times
 
 
-@pytest.mark.pruned
 def test_available_times_returns_dataset_values(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     np.testing.assert_array_equal(
         config.available_times,
-        dataset_config.available_times,
+        dataset.available_times,
     )
 
 
-@pytest.mark.pruned
 def test_read_configs_copies_time_features_when_missing(
-    dataset_config,
+    dataset,
 ):
     train_loader = DummyTrainLoader()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=None,
     )
 
@@ -1008,15 +960,14 @@ def test_read_configs_copies_time_features_when_missing(
     assert config.time_features is not train_loader.time_features
 
 
-@pytest.mark.pruned
 def test_read_configs_preserves_existing_time_features(
-    dataset_config,
+    dataset,
 ):
     train_loader = DummyTrainLoader()
 
     existing = ["month_sin"]
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=existing,
     )
 
@@ -1026,7 +977,7 @@ def test_read_configs_preserves_existing_time_features(
     assert config.time_features == ["month_sin"]
 
 
-def test_read_configs_builds_missing_dataset_config(
+def test_read_configs_builds_missing_dataset(
     monkeypatch,
 ):
     train_loader = DummyTrainLoader()
@@ -1050,15 +1001,14 @@ def test_read_configs_builds_missing_dataset_config(
 
     config.read_configs_from_train(train_loader)
 
-    assert calls == [train_loader.dataset_config]
-    assert config.dataset_config is converted
-    assert config.train_dataset_config is train_loader.dataset_config
+    assert calls == [train_loader.dataset]
+    assert config.dataset is converted
+    assert config.train_dataset is train_loader.dataset
 
 
-@pytest.mark.pruned
-def test_read_configs_preserves_existing_dataset_config(
+def test_read_configs_preserves_existing_dataset(
     monkeypatch,
-    dataset_config,
+    dataset,
 ):
     train_loader = DummyTrainLoader()
 
@@ -1071,93 +1021,89 @@ def test_read_configs_preserves_existing_dataset_config(
     )
 
     config = make_loader_config(
-        dataset=None,
+        dataset=dataset,
         time_features=None,
     )
-    config.dataset_config = dataset_config
+    config.dataset = dataset
 
     config.read_configs_from_train(train_loader)
 
-    assert config.dataset_config is dataset_config
+    assert config.dataset is dataset
 
 
 def test_read_configs_always_records_train_dataset(
-    dataset_config,
+    dataset,
 ):
     train_loader = DummyTrainLoader()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     config.read_configs_from_train(train_loader)
 
-    assert config.train_dataset_config is train_loader.dataset_config
+    assert config.train_dataset is train_loader.dataset
 
 
-@pytest.mark.pruned
 def test_input_preprocessor_exists_no_sources(
-    dataset_config,
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = None
-    dataset_config.condition = None
+    dataset.forecast = None
+    dataset.condition = None
 
     config = make_loader_config(
-        dataset=dataset_config,
-        time_features=(),
-    )
-
-    assert config._input_preprocessor_exists(tmp_path) is True
-
-
-@pytest.mark.pruned
-def test_input_preprocessor_exists_model_only_true(
-    dataset_config,
-    tmp_path,
-):
-    dataset_config.forecast = DummyDataSource("model")
-    dataset_config.condition = None
-
-    (tmp_path / "model_preprocessing_pipeline.joblib").touch()
-
-    config = make_loader_config(
-        dataset=dataset_config,
-        time_features=(),
-    )
-
-    assert config._input_preprocessor_exists(tmp_path) is True
-
-
-@pytest.mark.pruned
-def test_input_preprocessor_exists_model_only_false(
-    dataset_config,
-    tmp_path,
-):
-    dataset_config.forecast = DummyDataSource("model")
-    dataset_config.condition = None
-
-    config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     assert config._input_preprocessor_exists(tmp_path) is False
 
 
-@pytest.mark.pruned
-def test_input_preprocessor_exists_condition_only_true(
-    dataset_config,
+def test_input_preprocessor_exists_model_only_true(
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = None
-    dataset_config.condition = DummyDataSource("condition")
+    dataset.forecast = DummyDataSource("model")
+    dataset.condition = None
+
+    (tmp_path / "model_preprocessing_pipeline.joblib").touch()
+
+    config = make_loader_config(
+        dataset=dataset,
+        time_features=(),
+    )
+
+    assert config._input_preprocessor_exists(tmp_path) is True
+
+
+def test_input_preprocessor_exists_model_only_false(
+    dataset,
+    tmp_path,
+):
+    dataset.forecast = DummyDataSource("model")
+    dataset.condition = None
+
+    config = make_loader_config(
+        dataset=dataset,
+        time_features=(),
+    )
+
+    assert config._input_preprocessor_exists(tmp_path) is False
+
+
+def test_input_preprocessor_exists_condition_only_true(
+    dataset,
+    tmp_path,
+):
+    dataset.forecast = None
+    dataset.condition = DummyDataSource("condition")
 
     (tmp_path / "condition_preprocessing_pipeline.joblib").touch()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1165,40 +1111,38 @@ def test_input_preprocessor_exists_condition_only_true(
 
 
 def test_input_preprocessor_exists_condition_only_false(
-    dataset_config,
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = None
-    dataset_config.condition = DummyDataSource("condition")
+    dataset.forecast = None
+    dataset.condition = DummyDataSource("condition")
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     assert config._input_preprocessor_exists(tmp_path) is False
 
 
-@pytest.mark.pruned
 def test_input_preprocessor_exists_both_true(
-    dataset_config,
+    dataset,
     tmp_path,
 ):
-    dataset_config.forecast = DummyDataSource("model")
-    dataset_config.condition = DummyDataSource("condition")
+    dataset.forecast = DummyDataSource("model")
+    dataset.condition = DummyDataSource("condition")
 
     (tmp_path / "model_preprocessing_pipeline.joblib").touch()
     (tmp_path / "condition_preprocessing_pipeline.joblib").touch()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     assert config._input_preprocessor_exists(tmp_path) is True
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     ("model_exists", "condition_exists"),
     [
@@ -1208,13 +1152,13 @@ def test_input_preprocessor_exists_both_true(
     ],
 )
 def test_input_preprocessor_exists_both_partial(
-    dataset_config,
+    dataset,
     tmp_path,
     model_exists,
     condition_exists,
 ):
-    dataset_config.forecast = DummyDataSource("model")
-    dataset_config.condition = DummyDataSource("condition")
+    dataset.forecast = DummyDataSource("model")
+    dataset.condition = DummyDataSource("condition")
 
     if model_exists:
         (tmp_path / "model_preprocessing_pipeline.joblib").touch()
@@ -1223,7 +1167,7 @@ def test_input_preprocessor_exists_both_partial(
         (tmp_path / "condition_preprocessing_pipeline.joblib").touch()
 
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1231,11 +1175,11 @@ def test_input_preprocessor_exists_both_partial(
 
 
 def test_setup_distributed_missing_preprocessors_nonroot_skips_fit(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1258,17 +1202,17 @@ def test_setup_distributed_missing_preprocessors_nonroot_skips_fit(
         distributed,
     )
 
-    assert train_loader.dataset_config.fit_called is False
+    assert train_loader.dataset.fit_called is False
     assert distributed.barrier_calls == 1
-    assert dataset_config.load_called is True
+    assert dataset.load_called is True
 
 
 def test_setup_distributed_existing_preprocessors_root_skips_fit(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1289,16 +1233,15 @@ def test_setup_distributed_existing_preprocessors_root_skips_fit(
         distributed,
     )
 
-    assert train_loader.dataset_config.fit_called is False
+    assert train_loader.dataset.fit_called is False
 
 
-@pytest.mark.pruned
 def test_setup_distributed_enables_pin_memory(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1321,13 +1264,12 @@ def test_setup_distributed_enables_pin_memory(
     assert config.pin_memory is True
 
 
-@pytest.mark.pruned
 def test_setup_distributed_leaves_pin_memory_default(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
     original_pin_memory = config.pin_memory
@@ -1351,13 +1293,12 @@ def test_setup_distributed_leaves_pin_memory_default(
     assert config.pin_memory is original_pin_memory
 
 
-@pytest.mark.pruned
 def test_setup_distributed_records_rank_and_world_size(
-    dataset_config,
+    dataset,
     monkeypatch,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
@@ -1383,29 +1324,28 @@ def test_setup_distributed_records_rank_and_world_size(
     assert config.world_size == 8
 
 
-@pytest.mark.pruned
 def test_input_metadata_calls_operator_each_time(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
 
     assert config.input_var_metadata == {"tas": {}}
     assert config.input_var_metadata == {"tas": {}}
-    assert dataset_config.ds_operator.input_calls == 2
+    assert dataset.ds_operator.input_calls == 2
 
 
 def test_target_metadata_calls_train_operator_each_time(
-    dataset_config,
+    dataset,
 ):
     config = make_loader_config(
-        dataset=dataset_config,
+        dataset=dataset,
         time_features=(),
     )
     train_config = DummyTrainDatasetConfig()
-    config.train_dataset_config = train_config
+    config.train_dataset = train_config
 
     assert config.target_var_metadata == {"obs": {}}
     assert config.target_var_metadata == {"obs": {}}

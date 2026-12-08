@@ -2,6 +2,9 @@
 
 set -e
 
+echo "Deleting previous results..."
+rm -fr ../output/test_suite_analysis/
+
 echo "Clearing previous coverage..."
 coverage erase
 
@@ -15,10 +18,10 @@ echo "Clearing previous coverage..."
 coverage erase
 
 echo "Building test map..."
-python scripts/build_test_map_parallel.py
+python scripts/build_test_map.py
 
 echo "Cleaning test map artifacts"
-python scripts/parallel_cleanup.py
+python scripts/test_pruning_cleanup.py
 
 echo "Pruning tests..."
 python scripts/prune_tests.py

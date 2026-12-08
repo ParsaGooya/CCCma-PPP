@@ -6,6 +6,7 @@ import pytest
 import torch
 import yaml
 
+from S2D4P.generic.runtime import RuntimeContext
 from S2D4P.inference.inference_configs import (
     InferenceConfig,
     build_writer,
@@ -311,7 +312,6 @@ def test_post_init_leaves_save_path_none(
     assert config.save_path is None
 
 
-@pytest.mark.pruned
 def test_check_inference_dataset_mismatch_raises(tmp_path):
     config = make_bare_config(
         tmp_path,
@@ -325,40 +325,6 @@ def test_check_inference_dataset_mismatch_raises(tmp_path):
         match="Input variables or preprocessing steps",
     ):
         config._check_inference_dataset()
-
-
-def test_output_preprocessor_dir_observation_branch(tmp_path):
-    config = make_bare_config(tmp_path)
-    config.train_config = {
-        "train_loader": {
-            "dataset_config": {
-                "reference": {
-                    "names": ["tas"],
-                }
-            }
-        }
-    }
-
-    assert config.output_preprocessor_dir == (
-        tmp_path / "preprocessing_pipeline" / "reference_preprocessing_pipeline.joblib"
-    )
-
-
-def test_output_preprocessor_dir_model_branch(tmp_path):
-    config = make_bare_config(tmp_path)
-    config.train_config = {
-        "train_loader": {
-            "dataset_config": {
-                "forecast": {
-                    "names": ["tas"],
-                }
-            }
-        }
-    }
-
-    assert config.output_preprocessor_dir == (
-        tmp_path / "preprocessing_pipeline" / "forecast_preprocessing_pipeline.joblib"
-    )
 
 
 @pytest.mark.parametrize(
@@ -385,7 +351,6 @@ def test_prepare_directory_branch_matrix(
     assert distributed.barrier_called
 
 
-@pytest.mark.pruned
 def test_prepare_directory_existing_output(tmp_path):
     output = tmp_path / "output"
     output.mkdir()
@@ -494,7 +459,6 @@ def patch_module_selector(monkeypatch):
     return selector
 
 
-@pytest.mark.pruned
 def test_load_module_missing_default_checkpoint(tmp_path):
     config = make_bare_config(tmp_path)
 
@@ -538,7 +502,6 @@ def test_load_module_missing_required_keys(tmp_path):
     assert "output_shape" in message
 
 
-@pytest.mark.pruned
 def test_load_module_without_loader(
     monkeypatch,
     tmp_path,
@@ -564,7 +527,6 @@ def test_load_module_without_loader(
     assert module.loaded_strict is False
 
 
-@pytest.mark.pruned
 def test_load_module_with_matching_loader(
     monkeypatch,
     tmp_path,
@@ -589,7 +551,6 @@ def test_load_module_with_matching_loader(
     assert module.loaded_state == checkpoint["module"]
 
 
-@pytest.mark.pruned
 def test_load_module_strict_false(
     monkeypatch,
     tmp_path,
@@ -607,7 +568,6 @@ def test_load_module_strict_false(
     assert module.loaded_strict is False
 
 
-@pytest.mark.pruned
 def test_load_module_named_checkpoint(
     monkeypatch,
     tmp_path,
@@ -632,7 +592,6 @@ def test_load_module_named_checkpoint(
     }
 
 
-@pytest.mark.pruned
 def test_load_module_dacite_receives_module_config(
     monkeypatch,
     tmp_path,
@@ -667,7 +626,6 @@ def test_load_module_dacite_receives_module_config(
     assert captured["data_class"].__name__ == "ModuleSelector"
 
 
-@pytest.mark.pruned
 def test_load_module_calls_gc_collect(
     monkeypatch,
     tmp_path,
@@ -719,7 +677,6 @@ def make_writer_config_fixture(tmp_path):
     )
 
 
-@pytest.mark.pruned
 def test_build_writer_passes_all_writer_arguments(
     monkeypatch,
     tmp_path,
@@ -756,7 +713,6 @@ def test_build_writer_passes_all_writer_arguments(
     }
 
 
-@pytest.mark.pruned
 def test_build_writer_loads_expected_preprocessor(
     monkeypatch,
     tmp_path,
@@ -787,7 +743,6 @@ def test_build_writer_loads_expected_preprocessor(
     assert captured["path"] == config.output_preprocessor_dir
 
 
-@pytest.mark.pruned
 def test_build_writer_propagates_loader_setup_error(
     monkeypatch,
     tmp_path,
@@ -822,7 +777,6 @@ def test_build_writer_propagates_loader_setup_error(
     assert writer_config.build_called is False
 
 
-@pytest.mark.pruned
 def test_build_writer_propagates_module_load_error(
     monkeypatch,
     tmp_path,
@@ -857,7 +811,6 @@ def test_build_writer_propagates_module_load_error(
     assert writer_config.build_called is False
 
 
-@pytest.mark.pruned
 def test_build_writer_propagates_postprocessor_error(
     monkeypatch,
     tmp_path,
@@ -890,7 +843,6 @@ def test_build_writer_propagates_postprocessor_error(
     assert writer_config.build_called is False
 
 
-@pytest.mark.pruned
 def test_resolve_inference_dataset_reads_train_config(
     tmp_path,
 ):
@@ -940,7 +892,6 @@ def test_check_inference_dataset_time_features_mismatch(
         config._check_inference_dataset()
 
 
-@pytest.mark.pruned
 def test_check_inference_dataset_none_features_match(
     tmp_path,
 ):
@@ -975,40 +926,6 @@ def test_check_inference_dataset_metadata_checked_before_features(
         config._check_inference_dataset()
 
 
-@pytest.mark.pruned
-def test_output_preprocessor_dir_prefers_observation(
-    tmp_path,
-):
-    config = make_bare_config(tmp_path)
-    config.train_config = {
-        "train_loader": {
-            "dataset_config": {
-                "forecast": {"names": ["model"]},
-                "reference": {"names": ["observation"]},
-            }
-        }
-    }
-
-    assert config.output_preprocessor_dir == (
-        tmp_path / "preprocessing_pipeline" / "reference_preprocessing_pipeline.joblib"
-    )
-
-
-@pytest.mark.pruned
-def test_output_preprocessor_dir_uses_model_without_observation(
-    tmp_path,
-):
-    config = make_bare_config(tmp_path)
-    config.train_config = {
-        "train_loader": {"dataset_config": {"forecast": {"names": ["model"]}}}
-    }
-
-    assert config.output_preprocessor_dir == (
-        tmp_path / "preprocessing_pipeline" / "forecast_preprocessing_pipeline.joblib"
-    )
-
-
-@pytest.mark.pruned
 def test_prepare_directory_root_creates_nested_directory(
     tmp_path,
 ):
@@ -1025,7 +942,6 @@ def test_prepare_directory_root_creates_nested_directory(
     assert distributed.barrier_calls == 1
 
 
-@pytest.mark.pruned
 def test_prepare_directory_nonroot_does_not_create_directory(
     tmp_path,
 ):
@@ -1042,7 +958,6 @@ def test_prepare_directory_nonroot_does_not_create_directory(
     assert distributed.barrier_calls == 1
 
 
-@pytest.mark.pruned
 def test_prepare_directory_preserves_existing_contents(
     tmp_path,
 ):
@@ -1064,7 +979,6 @@ def test_prepare_directory_preserves_existing_contents(
     assert distributed.barrier_calls == 1
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     "strict",
     [True, False],
@@ -1084,7 +998,6 @@ def test_load_module_passes_requested_strict_value(
     assert module is selector.module
 
 
-@pytest.mark.pruned
 def test_load_module_propagates_state_dict_error(
     monkeypatch,
     tmp_path,
@@ -1108,7 +1021,6 @@ def test_load_module_propagates_state_dict_error(
         config.load_module()
 
 
-@pytest.mark.pruned
 def test_load_module_propagates_selector_build_error(
     monkeypatch,
     tmp_path,
@@ -1132,7 +1044,6 @@ def test_load_module_propagates_selector_build_error(
         config.load_module()
 
 
-@pytest.mark.pruned
 def test_load_module_uses_named_checkpoint_path(
     monkeypatch,
     tmp_path,
@@ -1206,7 +1117,6 @@ def test_build_writer_setup_arguments(
     )
 
 
-@pytest.mark.pruned
 def test_build_writer_module_receives_device(
     monkeypatch,
     tmp_path,
@@ -1268,7 +1178,6 @@ def test_build_writer_propagates_loader_build_error(
     assert writer_config.build_called is False
 
 
-@pytest.mark.pruned
 def test_build_writer_propagates_writer_build_error(
     monkeypatch,
     tmp_path,
@@ -1299,3 +1208,254 @@ def test_build_writer_propagates_writer_build_error(
             config,
             DummyDistributed(),
         )
+
+
+def test_output_preprocessor_dir_uses_reference_pipeline(tmp_path):
+    config = make_bare_config(tmp_path)
+    config.train_config["train_loader"]["dataset"] = {"reference": {}}
+
+    assert config.output_preprocessor_dir == (
+        tmp_path / "preprocessing_pipeline" / "reference_preprocessing_pipeline.joblib"
+    )
+
+
+def test_output_preprocessor_dir_defaults_to_forecast(tmp_path):
+    config = make_bare_config(tmp_path)
+    config.train_config["train_loader"]["dataset"] = {"forecast": {}}
+
+    assert config.output_preprocessor_dir == (
+        tmp_path / "preprocessing_pipeline" / "forecast_preprocessing_pipeline.joblib"
+    )
+
+
+def test_output_dir_defaults_to_inference_subdirectory(tmp_path):
+    config = make_bare_config(tmp_path, save_path=None)
+
+    assert config.output_dir == Path(tmp_path) / "inference"
+
+
+def test_output_dir_uses_configured_save_path(tmp_path):
+    save = tmp_path / "custom"
+    config = make_bare_config(tmp_path, save_path=save)
+
+    assert config.output_dir == save
+
+
+def test_log_dir_is_under_experiment_dir(tmp_path):
+    config = make_bare_config(tmp_path)
+
+    assert config.log_dir == Path(tmp_path) / "logs"
+
+
+def test_prepare_runtime_variables_populates_runtime_context(
+    monkeypatch,
+    tmp_path,
+):
+    for name in (
+        "GLOBAL_EXP_DIR",
+        "GLOBAL_OUTPUT_DIR",
+        "GLOBAL_LOG_DIR",
+        "INPUT_VAR_METADATA",
+        "TARGET_VAR_METADATA",
+    ):
+        monkeypatch.setattr(RuntimeContext, name, None, raising=False)
+
+    config = make_bare_config(
+        tmp_path,
+        save_path=tmp_path / "out",
+        inference_metadata={"tas": {"units": "K"}},
+    )
+
+    config._prepare_runtime_variables()
+
+    assert RuntimeContext.GLOBAL_EXP_DIR == str(tmp_path)
+    assert RuntimeContext.GLOBAL_OUTPUT_DIR == str(tmp_path / "out")
+    assert RuntimeContext.GLOBAL_LOG_DIR == str(tmp_path / "logs")
+    assert RuntimeContext.INPUT_VAR_METADATA == {"tas": {"units": "K"}}
+    assert RuntimeContext.TARGET_VAR_METADATA is None
+
+
+def test_load_train_config_reads_experiment_yaml(config_file):
+    config = make_bare_config(config_file.parent)
+
+    loaded = config.load_train_config()
+
+    assert loaded["module"] == {"type": "deterministic"}
+    assert loaded["train_loader"]["dataset_config"]["forecast"]["names"] == ["tas"]
+
+
+def test_load_train_dataloader_config_uses_train_loader_section(
+    monkeypatch,
+    tmp_path,
+):
+    captured = {}
+
+    def fake_from_dict(**kwargs):
+        captured.update(kwargs)
+        return "loader-config"
+
+    monkeypatch.setattr(
+        "S2D4P.inference.inference_configs.dacite.from_dict",
+        fake_from_dict,
+    )
+    config = make_bare_config(tmp_path)
+    config.train_config = {"train_loader": {"time_features": ["year"]}}
+
+    result = config.load_train_dataloader_config()
+
+    assert result == "loader-config"
+    assert captured["data"] == {"time_features": ["year"]}
+    assert captured["data_class"].__name__ == "TrainDataloaderConfig"
+    assert captured["config"].strict is False
+
+
+@pytest.mark.parametrize(
+    "loader_kwargs",
+    [
+        {"input_shape": (4, 3)},
+        {"added_features_dim": 2},
+    ],
+)
+def test_build_writer_rejects_incompatible_loader(
+    monkeypatch,
+    tmp_path,
+    loader_kwargs,
+):
+    (
+        config,
+        inference_config,
+        _,
+        writer_config,
+        _,
+    ) = make_writer_config_fixture(tmp_path)
+    inference_config.loader = DummyInferenceLoader(**loader_kwargs)
+
+    monkeypatch.setattr(
+        "S2D4P.inference.inference_configs.PreprocessingPipeline.load_from_memory",
+        lambda self, path: object(),
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="do not match",
+    ):
+        build_writer(
+            config,
+            DummyDistributed(),
+        )
+
+    assert writer_config.build_called is False
+
+
+def test_build_writer_requests_spatial_mask_when_module_expects_it(
+    monkeypatch,
+    tmp_path,
+):
+    (
+        config,
+        inference_config,
+        _,
+        _,
+        module,
+    ) = make_writer_config_fixture(tmp_path)
+    module.architecture_config = SimpleNamespace(EXPECTS_MASK=True)
+    calls = []
+
+    def fake_build_loader(return_spatial_mask=False):
+        calls.append(return_spatial_mask)
+        return DummyInferenceLoader()
+
+    inference_config.build_inference_loader = fake_build_loader
+
+    monkeypatch.setattr(
+        "S2D4P.inference.inference_configs.PreprocessingPipeline.load_from_memory",
+        lambda self, path: object(),
+    )
+
+    build_writer(
+        config,
+        DummyDistributed(),
+    )
+
+    assert calls == [True]
+
+
+def test_build_writer_logs_through_logger_on_root(
+    monkeypatch,
+    tmp_path,
+):
+    (
+        config,
+        _,
+        _,
+        _,
+        _,
+    ) = make_writer_config_fixture(tmp_path)
+    messages = []
+    logger = SimpleNamespace(info=lambda msg, **kwargs: messages.append(msg))
+
+    monkeypatch.setattr(
+        "S2D4P.inference.inference_configs.PreprocessingPipeline.load_from_memory",
+        lambda self, path: object(),
+    )
+
+    build_writer(
+        config,
+        DummyDistributed(root=True),
+        logger,
+    )
+
+    assert "Loading saved module ..." in messages
+    assert "Creating writer ..." in messages
+
+
+def test_build_writer_prints_on_root_without_logger(
+    monkeypatch,
+    tmp_path,
+    capsys,
+):
+    (
+        config,
+        _,
+        _,
+        _,
+        _,
+    ) = make_writer_config_fixture(tmp_path)
+
+    monkeypatch.setattr(
+        "S2D4P.inference.inference_configs.PreprocessingPipeline.load_from_memory",
+        lambda self, path: object(),
+    )
+
+    build_writer(
+        config,
+        DummyDistributed(root=True),
+    )
+
+    assert "Loading saved module ..." in capsys.readouterr().out
+
+
+def test_build_writer_is_silent_on_non_root_without_logger(
+    monkeypatch,
+    tmp_path,
+    capsys,
+):
+    (
+        config,
+        _,
+        _,
+        _,
+        _,
+    ) = make_writer_config_fixture(tmp_path)
+
+    monkeypatch.setattr(
+        "S2D4P.inference.inference_configs.PreprocessingPipeline.load_from_memory",
+        lambda self, path: object(),
+    )
+
+    build_writer(
+        config,
+        DummyDistributed(root=False),
+    )
+
+    assert capsys.readouterr().out == ""

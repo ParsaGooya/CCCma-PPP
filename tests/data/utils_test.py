@@ -121,7 +121,6 @@ def make_dataset():
 
 
 class TestUnwrapDataVariables:
-    @pytest.mark.pruned
     def test_unwraps_single_variable(self):
         dataset = xr.Dataset(
             {
@@ -153,7 +152,6 @@ class TestUnwrapDataVariables:
         )
         assert result.sizes["channels"] == 1
 
-    @pytest.mark.pruned
     def test_unwraps_multiple_variables(self):
         dataset = xr.Dataset(
             {
@@ -209,7 +207,6 @@ class TestUnwrapDataVariables:
             ),
         )
 
-    @pytest.mark.pruned
     def test_squeezes_singleton_dimensions(self):
         dataset = xr.Dataset(
             {
@@ -246,7 +243,6 @@ class TestUnwrapDataVariables:
 
 
 class TestLoadXarrayData:
-    @pytest.mark.pruned
     def test_opens_multiple_files(self):
         expected = make_dataset()
 
@@ -273,7 +269,6 @@ class TestLoadXarrayData:
         )
         assert result is not None
 
-    @pytest.mark.pruned
     def test_applies_rename_dict(self):
         dataset = make_dataset().rename(
             {
@@ -295,7 +290,6 @@ class TestLoadXarrayData:
         assert "tas" in result.data_vars
         assert "old_tas" not in result.data_vars
 
-    @pytest.mark.pruned
     def test_applies_selection(self):
         dataset = make_dataset()
 
@@ -313,7 +307,6 @@ class TestLoadXarrayData:
         assert result.sizes[REALIZATION_DIM] == 1
         assert result.coords[REALIZATION_DIM].values.tolist() == [0]
 
-    @pytest.mark.pruned
     def test_computes_ensemble_mean(self):
         dataset = make_dataset()
 
@@ -328,7 +321,6 @@ class TestLoadXarrayData:
 
         assert REALIZATION_DIM not in result.dims
 
-    @pytest.mark.pruned
     def test_ensemble_mean_ignored_without_realization_dimension(self):
         dataset = make_dataset().mean(REALIZATION_DIM)
 
@@ -357,7 +349,6 @@ class TestLoadXarrayData:
 
         assert list(result.data_vars) == ["tas"]
 
-    @pytest.mark.pruned
     def test_applies_preprocessor(self):
         dataset = make_dataset()
 
@@ -373,7 +364,6 @@ class TestLoadXarrayData:
             result, dataset.transpose(..., "latitude", "longitude")
         )
 
-    @pytest.mark.pruned
     def test_passes_chunks_to_open_mfdataset(self):
         dataset = make_dataset()
         chunks = {
@@ -391,7 +381,6 @@ class TestLoadXarrayData:
 
         assert mock_open.call_args.kwargs["chunks"] == chunks
 
-    @pytest.mark.pruned
     def test_adds_time_auxiliary_coordinates(self):
         dataset = make_dataset()
 
@@ -425,7 +414,6 @@ class TestLoadXarrayData:
             61,
         ]
 
-    @pytest.mark.pruned
     def test_auxiliary_coordinates_require_init_time(self):
         dataset = make_dataset().drop_vars(INIT_TIME_DIM)
 
@@ -443,7 +431,6 @@ class TestLoadXarrayData:
                     init_time_dim=INIT_TIME_DIM,
                 )
 
-    @pytest.mark.pruned
     def test_auxiliary_coordinate_must_use_expected_dimension(self):
         dataset = make_dataset().rename(
             {
@@ -473,7 +460,6 @@ class TestLoadXarrayData:
                     init_time_dim=INIT_TIME_DIM,
                 )
 
-    @pytest.mark.pruned
     def test_auxiliary_coordinate_rejects_integer_times(self):
         dataset = make_dataset().assign_coords(
             {
@@ -499,7 +485,6 @@ class TestLoadXarrayData:
                     init_time_dim=INIT_TIME_DIM,
                 )
 
-    @pytest.mark.pruned
     def test_transposes_supported_dimensions_to_end(self):
         dataset = make_dataset().transpose(
             "latitude",
@@ -526,7 +511,6 @@ class TestLoadXarrayData:
             "longitude",
         )
 
-    @pytest.mark.pruned
     def test_load_true_calls_load(self):
         dataset = make_dataset()
         loaded = dataset
@@ -546,15 +530,12 @@ class TestLoadXarrayData:
 
 
 class TestValidateTimeSequence:
-    @pytest.mark.pruned
     def test_accepts_numpy_datetime_array(self):
         _validate_time_sequence(make_datetime_values())
 
-    @pytest.mark.pruned
     def test_accepts_datetime_data_array(self):
         _validate_time_sequence(make_datetime_coord())
 
-    @pytest.mark.pruned
     def test_accepts_python_datetime_values(self):
         _validate_time_sequence(
             [
@@ -571,7 +552,6 @@ class TestValidateTimeSequence:
             ]
         )
 
-    @pytest.mark.pruned
     def test_accepts_cftime_values(self):
         _validate_time_sequence(
             [
@@ -707,7 +687,6 @@ class TestValidateTimeSequence:
 
 
 class TestCalculateTargetTimes:
-    @pytest.mark.pruned
     def test_daily_numpy_datetime(self):
         init_times = make_datetime_coord(
             [
@@ -746,7 +725,6 @@ class TestCalculateTargetTimes:
             expected,
         )
 
-    @pytest.mark.pruned
     def test_monthly_numpy_datetime(self):
         init_times = make_datetime_coord(
             [
@@ -785,7 +763,6 @@ class TestCalculateTargetTimes:
             expected,
         )
 
-    @pytest.mark.pruned
     def test_daily_cftime(self):
         init_times = xr.DataArray(
             [
@@ -821,7 +798,6 @@ class TestCalculateTargetTimes:
             3,
         )
 
-    @pytest.mark.pruned
     def test_monthly_cftime(self):
         init_times = xr.DataArray(
             [
@@ -869,7 +845,6 @@ class TestCalculateTargetTimes:
 
 
 class TestCreateTrainMask:
-    @pytest.mark.pruned
     def test_integer_lead_times(self):
         init_times = np.array(
             [
@@ -903,7 +878,6 @@ class TestCreateTrainMask:
             )
         )
 
-    @pytest.mark.pruned
     def test_explicit_lead_times(self):
         result = _create_train_mask(
             init_times=np.array(
@@ -935,7 +909,6 @@ class TestCreateTrainMask:
             12,
         ]
 
-    @pytest.mark.pruned
     def test_yearly_initializations_use_cutoff_year(self):
         result = _create_train_mask(
             init_times=np.array(
@@ -975,7 +948,6 @@ class TestCreateTrainMask:
             is False
         )
 
-    @pytest.mark.pruned
     def test_monthly_initializations_use_exact_cutoff(self):
         result = _create_train_mask(
             init_times=np.array(
@@ -1016,7 +988,6 @@ class TestCreateTrainMask:
             is True
         )
 
-    @pytest.mark.pruned
     def test_rejects_zero_integer_lead_times(self):
         with pytest.raises(
             ValueError,
@@ -1028,7 +999,6 @@ class TestCreateTrainMask:
                 init_time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_rejects_empty_lead_times(self):
         with pytest.raises(
             ValueError,
@@ -1040,7 +1010,6 @@ class TestCreateTrainMask:
                 init_time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_rejects_multidimensional_lead_times(self):
         with pytest.raises(
             ValueError,
@@ -1059,7 +1028,6 @@ class TestCreateTrainMask:
                 init_time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_rejects_zero_based_lead_times(self):
         with pytest.raises(
             ValueError,
@@ -1094,7 +1062,6 @@ class TestCreateTrainMask:
 
 
 class TestAddMonths:
-    @pytest.mark.pruned
     def test_add_zero_months(self):
         result = _add_months(
             np.datetime64("2000-01-01"),
@@ -1103,7 +1070,6 @@ class TestAddMonths:
 
         assert result == np.datetime64("2000-01-01")
 
-    @pytest.mark.pruned
     def test_add_numpy_months(self):
         result = _add_months(
             np.datetime64("2000-01-01"),
@@ -1112,7 +1078,6 @@ class TestAddMonths:
 
         assert result == np.datetime64("2001-03-01")
 
-    @pytest.mark.pruned
     def test_add_cftime_months(self):
         result = _add_months(
             cftime.DatetimeNoLeap(
@@ -1131,7 +1096,6 @@ class TestAddMonths:
 
 
 class TestAddLeadTimes:
-    @pytest.mark.pruned
     def test_numpy_daily_offsets(self):
         result = add_lead_times(
             init_times=np.array(
@@ -1161,7 +1125,6 @@ class TestAddLeadTimes:
             ),
         )
 
-    @pytest.mark.pruned
     def test_numpy_monthly_offsets(self):
         result = add_lead_times(
             init_times=np.array(
@@ -1220,7 +1183,6 @@ class TestAddLeadTimes:
             ),
         )
 
-    @pytest.mark.pruned
     def test_cftime_daily_offsets(self):
         result = add_lead_times(
             init_times=np.array(
@@ -1261,7 +1223,6 @@ class TestAddLeadTimes:
             ),
         ]
 
-    @pytest.mark.pruned
     def test_cftime_monthly_offsets(self):
         result = add_lead_times(
             init_times=np.array(
@@ -1385,7 +1346,6 @@ class TestAddLeadTimes:
                 lead_time_resolution="year",
             )
 
-    @pytest.mark.pruned
     def test_rejects_invalid_cftime_resolution(self):
         with pytest.raises(
             ValueError,
@@ -1445,7 +1405,6 @@ class TestAddCftimeOffset:
             3,
         )
 
-    @pytest.mark.pruned
     def test_monthly_offset_crosses_year(self):
         result = _add_cftime_offset(
             init_time=cftime.DatetimeNoLeap(
@@ -1463,7 +1422,6 @@ class TestAddCftimeOffset:
             15,
         )
 
-    @pytest.mark.pruned
     def test_monthly_offset_clamps_day(self):
         result = _add_cftime_offset(
             init_time=cftime.DatetimeNoLeap(
@@ -1481,7 +1439,6 @@ class TestAddCftimeOffset:
             28,
         )
 
-    @pytest.mark.pruned
     def test_preserves_time_fields(self):
         result = _add_cftime_offset(
             init_time=cftime.DatetimeNoLeap(
@@ -1534,7 +1491,6 @@ class TestDaysInCftimeMonth:
             == 30
         )
 
-    @pytest.mark.pruned
     def test_noleap_calendar(self):
         assert (
             _days_in_cftime_month(
@@ -1545,7 +1501,6 @@ class TestDaysInCftimeMonth:
             == 28
         )
 
-    @pytest.mark.pruned
     def test_365_day_calendar(self):
         assert (
             _days_in_cftime_month(
@@ -1556,7 +1511,6 @@ class TestDaysInCftimeMonth:
             == 28
         )
 
-    @pytest.mark.pruned
     def test_all_leap_calendar(self):
         assert (
             _days_in_cftime_month(
@@ -1567,7 +1521,6 @@ class TestDaysInCftimeMonth:
             == 29
         )
 
-    @pytest.mark.pruned
     def test_366_day_calendar(self):
         assert (
             _days_in_cftime_month(
@@ -1578,7 +1531,6 @@ class TestDaysInCftimeMonth:
             == 29
         )
 
-    @pytest.mark.pruned
     def test_standard_leap_year(self):
         assert (
             _days_in_cftime_month(
@@ -1589,7 +1541,6 @@ class TestDaysInCftimeMonth:
             == 29
         )
 
-    @pytest.mark.pruned
     def test_standard_non_leap_year(self):
         assert (
             _days_in_cftime_month(
@@ -1602,7 +1553,6 @@ class TestDaysInCftimeMonth:
 
 
 class TestAssignDatetimeInitTime:
-    @pytest.mark.pruned
     def test_assigns_numpy_datetime_values(self):
         dataset = xr.Dataset(
             {
@@ -1642,7 +1592,6 @@ class TestAssignDatetimeInitTime:
             ),
         )
 
-    @pytest.mark.pruned
     def test_assigns_cftime_values(self):
         dataset = xr.Dataset(
             {
@@ -1687,7 +1636,6 @@ class TestAssignDatetimeInitTime:
             ),
         ]
 
-    @pytest.mark.pruned
     def test_supports_data_array(self):
         data = xr.DataArray(
             [
@@ -1769,11 +1717,9 @@ class TestAssignDatetimeInitTime:
 
 
 class TestGetTimeRepresentation:
-    @pytest.mark.pruned
     def test_datetime_data_array(self):
         assert get_time_representation(make_datetime_coord()) == "datetime"
 
-    @pytest.mark.pruned
     def test_python_datetime_data_array(self):
         values = np.array(
             [
@@ -1845,7 +1791,6 @@ class TestGetTimeRepresentation:
 
         assert get_time_representation(index) == "cftime"
 
-    @pytest.mark.pruned
     def test_rejects_integer_data_array(self):
         with pytest.raises(
             TypeError,
@@ -1861,7 +1806,6 @@ class TestGetTimeRepresentation:
                 )
             )
 
-    @pytest.mark.pruned
     def test_rejects_unsupported_type(self):
         with pytest.raises(
             TypeError,
@@ -1875,7 +1819,6 @@ class TestGetTimeRepresentation:
 
 
 class TestInferTimeResolution:
-    @pytest.mark.pruned
     def test_daily_datetime_index(self):
         times = pd.DatetimeIndex(
             [
@@ -1887,7 +1830,6 @@ class TestInferTimeResolution:
 
         assert infer_time_resolution(times) == "day"
 
-    @pytest.mark.pruned
     def test_weekly_datetime_index_is_classified_as_day(self):
         times = pd.DatetimeIndex(
             [
@@ -1899,7 +1841,6 @@ class TestInferTimeResolution:
 
         assert infer_time_resolution(times) == "day"
 
-    @pytest.mark.pruned
     def test_monthly_datetime_index(self):
         times = pd.DatetimeIndex(
             [
@@ -1911,7 +1852,6 @@ class TestInferTimeResolution:
 
         assert infer_time_resolution(times) == "month"
 
-    @pytest.mark.pruned
     def test_yearly_datetime_index(self):
         times = pd.DatetimeIndex(
             [
@@ -1923,7 +1863,6 @@ class TestInferTimeResolution:
 
         assert infer_time_resolution(times) == "year"
 
-    @pytest.mark.pruned
     def test_uses_minimum_delta(self):
         times = pd.DatetimeIndex(
             [
@@ -1935,7 +1874,6 @@ class TestInferTimeResolution:
 
         assert infer_time_resolution(times) == "month"
 
-    @pytest.mark.pruned
     def test_daily_cftime_index(self):
         times = xr.CFTimeIndex(
             [
@@ -1954,7 +1892,6 @@ class TestInferTimeResolution:
 
         assert infer_time_resolution(times) == "day"
 
-    @pytest.mark.pruned
     def test_monthly_cftime_index(self):
         times = xr.CFTimeIndex(
             [
@@ -1973,7 +1910,6 @@ class TestInferTimeResolution:
 
         assert infer_time_resolution(times) == "month"
 
-    @pytest.mark.pruned
     def test_yearly_cftime_index(self):
         times = xr.CFTimeIndex(
             [
@@ -1992,7 +1928,6 @@ class TestInferTimeResolution:
 
         assert infer_time_resolution(times) == "year"
 
-    @pytest.mark.pruned
     def test_requires_two_timestamps(self):
         with pytest.raises(
             ValueError,
@@ -2008,7 +1943,6 @@ class TestInferTimeResolution:
 
 
 class TestSuppressStderr:
-    @pytest.mark.pruned
     def test_suppresses_stderr(self, capfd):
         with suppress_stderr():
             os.write(
@@ -2020,7 +1954,6 @@ class TestSuppressStderr:
 
         assert "hidden-error" not in captured.err
 
-    @pytest.mark.pruned
     def test_restores_stderr(self, capfd):
         with suppress_stderr():
             os.write(
@@ -2038,7 +1971,6 @@ class TestSuppressStderr:
         assert "hidden-error" not in captured.err
         assert "visible-error" in captured.err
 
-    @pytest.mark.pruned
     def test_restores_stderr_after_exception(self, capfd):
         with pytest.raises(
             RuntimeError,
@@ -2134,7 +2066,6 @@ class TestAdditionalLoadXarrayData:
             ),
         )
 
-    @pytest.mark.pruned
     def test_standardization_is_skipped_without_resolved_frequency(
         self,
     ):
@@ -2156,7 +2087,6 @@ class TestAdditionalLoadXarrayData:
 
         standardize.assert_not_called()
 
-    @pytest.mark.pruned
     def test_standardization_receives_configured_time_dimension(
         self,
     ):
@@ -2218,7 +2148,6 @@ class TestAdditionalLoadXarrayData:
             dataset.coords[INIT_TIME_DIM],
         )
 
-    @pytest.mark.pruned
     def test_auxiliary_datetime_accessor_failure_is_converted(
         self,
     ):
@@ -2251,7 +2180,6 @@ class TestAdditionalLoadXarrayData:
                     init_time_dim=INIT_TIME_DIM,
                 )
 
-    @pytest.mark.pruned
     def test_names_none_preserves_all_variables(self):
         dataset = make_dataset()
 
@@ -2269,7 +2197,6 @@ class TestAdditionalLoadXarrayData:
             "pr",
         ]
 
-    @pytest.mark.pruned
     def test_no_supported_nn_dimensions_preserves_existing_order(
         self,
     ):
@@ -2330,7 +2257,6 @@ class TestStandardizeTime:
                 time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_requires_one_dimensional_dimension_coordinate(self):
         dataset = xr.Dataset(
             {
@@ -2380,7 +2306,6 @@ class TestStandardizeTime:
                 time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_rejects_time_coordinate_over_different_dimension(self):
         dataset = xr.Dataset(
             {
@@ -2416,7 +2341,6 @@ class TestStandardizeTime:
                 time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_standardizes_datetime_year(self):
         dataset = xr.Dataset(
             {
@@ -2456,7 +2380,6 @@ class TestStandardizeTime:
             ),
         )
 
-    @pytest.mark.pruned
     def test_standardizes_datetime_month(self):
         dataset = xr.Dataset(
             {
@@ -2496,7 +2419,6 @@ class TestStandardizeTime:
             ),
         )
 
-    @pytest.mark.pruned
     def test_standardizes_datetime_day(self):
         dataset = xr.Dataset(
             {
@@ -2536,7 +2458,6 @@ class TestStandardizeTime:
             ),
         )
 
-    @pytest.mark.pruned
     def test_standardizes_cftime_year(self):
         dataset = xr.Dataset(
             {
@@ -2585,7 +2506,6 @@ class TestStandardizeTime:
             ),
         ]
 
-    @pytest.mark.pruned
     def test_standardizes_cftime_month(self):
         dataset = xr.Dataset(
             {
@@ -2682,7 +2602,6 @@ class TestStandardizeTime:
             ),
         ]
 
-    @pytest.mark.pruned
     def test_rejects_unsupported_time_index(self):
         dataset = xr.Dataset(
             {
@@ -2746,7 +2665,6 @@ class TestStandardizeTime:
                 time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_rejects_duplicates_created_by_month_standardization(
         self,
     ):
@@ -2781,7 +2699,6 @@ class TestStandardizeTime:
                 time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_supports_data_array(self):
         data = xr.DataArray(
             [
@@ -2821,7 +2738,6 @@ class TestStandardizeTime:
             ),
         )
 
-    @pytest.mark.pruned
     def test_does_not_modify_data_values(self):
         dataset = xr.Dataset(
             {
@@ -2904,7 +2820,6 @@ class TestAdditionalCreateTrainMask:
             is True
         )
 
-    @pytest.mark.pruned
     def test_daily_initializations_use_exact_time_cutoff(self):
         result = _create_train_mask(
             init_times=np.array(
@@ -2994,7 +2909,6 @@ class TestAdditionalCreateTrainMask:
             is True
         )
 
-    @pytest.mark.pruned
     def test_maximum_allowed_time_none_does_not_change_mask(self):
         kwargs = {
             "init_times": np.array(
@@ -3054,7 +2968,6 @@ class TestAdditionalCreateTrainMask:
                 init_time_dim=INIT_TIME_DIM,
             )
 
-    @pytest.mark.pruned
     def test_passes_arguments_to_target_time_calculation(self):
         init_times = make_datetime_values()
         lead_times = np.array(
@@ -3109,7 +3022,6 @@ class TestAdditionalCreateTrainMask:
 
 
 class TestAdditionalCalculateTargetTimes:
-    @pytest.mark.pruned
     def test_rejects_zero_lead_time(self):
         with pytest.raises(
             ValueError,
@@ -3140,7 +3052,6 @@ class TestAdditionalCalculateTargetTimes:
                 lead_time_resolution="month",
             )
 
-    @pytest.mark.pruned
     def test_daily_first_lead_time_equals_initialization(self):
         init_times = make_datetime_coord(
             [
@@ -3160,7 +3071,6 @@ class TestAdditionalCalculateTargetTimes:
 
         assert result[0, 0] == np.datetime64("2000-01-05")
 
-    @pytest.mark.pruned
     def test_monthly_first_lead_time_equals_initialization_month(
         self,
     ):
@@ -3184,7 +3094,6 @@ class TestAdditionalCalculateTargetTimes:
 
 
 class TestAdditionalValidateTimeSequence:
-    @pytest.mark.pruned
     def test_accepts_utc_aware_python_datetimes(self):
         _validate_time_sequence(
             [
@@ -3220,7 +3129,6 @@ class TestAdditionalValidateTimeSequence:
             ]
         )
 
-    @pytest.mark.pruned
     def test_rejects_non_utc_python_datetime(self):
         timezone = datetime.timezone(
             datetime.timedelta(
@@ -3277,7 +3185,6 @@ class TestAdditionalValidateTimeSequence:
                 ]
             )
 
-    @pytest.mark.pruned
     def test_accepts_single_numpy_datetime(self):
         _validate_time_sequence(
             np.array(
@@ -3299,7 +3206,6 @@ class TestAdditionalValidateTimeSequence:
             ]
         )
 
-    @pytest.mark.pruned
     def test_accepts_single_python_datetime(self):
         _validate_time_sequence(
             [
@@ -3313,7 +3219,6 @@ class TestAdditionalValidateTimeSequence:
 
 
 class TestAdditionalAddLeadTimes:
-    @pytest.mark.pruned
     def test_accepts_xarray_inputs(self):
         init_times = xr.DataArray(
             np.array(
@@ -3350,7 +3255,6 @@ class TestAdditionalAddLeadTimes:
             ),
         )
 
-    @pytest.mark.pruned
     def test_rejects_multidimensional_lead_times(self):
         with pytest.raises(
             ValueError,
@@ -3374,7 +3278,6 @@ class TestAdditionalAddLeadTimes:
                 ),
             )
 
-    @pytest.mark.pruned
     def test_rejects_negative_lead_times(self):
         with pytest.raises(
             ValueError,
@@ -3396,7 +3299,6 @@ class TestAdditionalAddLeadTimes:
                 ),
             )
 
-    @pytest.mark.pruned
     def test_cftime_zero_offset_preserves_original_value(self):
         value = cftime.DatetimeNoLeap(
             2000,
@@ -3425,7 +3327,6 @@ class TestAdditionalAddLeadTimes:
 
 
 class TestAdditionalAddCftimeOffset:
-    @pytest.mark.pruned
     def test_zero_month_offset_preserves_datetime(self):
         value = cftime.DatetimeNoLeap(
             2000,
@@ -3445,7 +3346,6 @@ class TestAdditionalAddCftimeOffset:
 
         assert result == value
 
-    @pytest.mark.pruned
     def test_360_day_calendar_clamps_to_thirty(self):
         result = _add_cftime_offset(
             init_time=cftime.Datetime360Day(
@@ -3484,7 +3384,6 @@ class TestAdditionalAddCftimeOffset:
 
 
 class TestAdditionalDaysInCftimeMonth:
-    @pytest.mark.pruned
     @pytest.mark.parametrize(
         (
             "calendar_name",
@@ -3523,7 +3422,6 @@ class TestAdditionalDaysInCftimeMonth:
             == expected
         )
 
-    @pytest.mark.pruned
     def test_noleap_thirty_day_month(self):
         assert (
             _days_in_cftime_month(
@@ -3534,7 +3432,6 @@ class TestAdditionalDaysInCftimeMonth:
             == 30
         )
 
-    @pytest.mark.pruned
     def test_all_leap_thirty_one_day_month(self):
         assert (
             _days_in_cftime_month(
@@ -3545,7 +3442,6 @@ class TestAdditionalDaysInCftimeMonth:
             == 31
         )
 
-    @pytest.mark.pruned
     def test_proleptic_gregorian_uses_calendar_module(self):
         assert (
             _days_in_cftime_month(
@@ -3587,7 +3483,6 @@ class TestAdditionalAssignDatetimeInitTime:
             dataset["tas"].values,
         )
 
-    @pytest.mark.pruned
     def test_preserves_dimension_name(self):
         dimension = "initialization_year"
         dataset = xr.Dataset(
@@ -3673,7 +3568,6 @@ class TestAdditionalAssignDatetimeInitTime:
 
 
 class TestAdditionalGetTimeRepresentation:
-    @pytest.mark.pruned
     def test_datetime_dataarray_with_day_precision(self):
         data = xr.DataArray(
             np.array(
@@ -3712,7 +3606,6 @@ class TestAdditionalGetTimeRepresentation:
 
 
 class TestAdditionalInferTimeResolution:
-    @pytest.mark.pruned
     def test_twenty_seven_days_is_daily(self):
         times = pd.DatetimeIndex(
             [
@@ -3723,7 +3616,6 @@ class TestAdditionalInferTimeResolution:
 
         assert infer_time_resolution(times) == "day"
 
-    @pytest.mark.pruned
     def test_twenty_eight_days_is_monthly(self):
         times = pd.DatetimeIndex(
             [
@@ -3734,7 +3626,6 @@ class TestAdditionalInferTimeResolution:
 
         assert infer_time_resolution(times) == "month"
 
-    @pytest.mark.pruned
     def test_364_days_is_monthly(self):
         times = pd.DatetimeIndex(
             [
@@ -3745,7 +3636,6 @@ class TestAdditionalInferTimeResolution:
 
         assert infer_time_resolution(times) == "month"
 
-    @pytest.mark.pruned
     def test_365_days_is_yearly(self):
         times = pd.DatetimeIndex(
             [
@@ -3756,7 +3646,6 @@ class TestAdditionalInferTimeResolution:
 
         assert infer_time_resolution(times) == "year"
 
-    @pytest.mark.pruned
     def test_empty_index_raises(self):
         with pytest.raises(
             ValueError,

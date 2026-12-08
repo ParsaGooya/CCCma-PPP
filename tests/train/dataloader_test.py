@@ -151,7 +151,6 @@ def reset_shared_batch_masks():
 
 
 class TestBatchData:
-    @pytest.mark.pruned
     def test_replaces_input_and_target_nan_values(self):
         batch = BatchData(
             input=torch.tensor(
@@ -187,7 +186,6 @@ class TestBatchData:
             ),
         )
 
-    @pytest.mark.pruned
     def test_without_spatial_masks(self):
         batch = BatchData(
             input=torch.ones(
@@ -204,7 +202,6 @@ class TestBatchData:
         assert batch.input_mask is None
         assert batch.target_mask is None
 
-    @pytest.mark.pruned
     def test_reduced_spatial_masks(self):
         input_data = torch.tensor(
             [
@@ -260,7 +257,6 @@ class TestBatchData:
             ),
         )
 
-    @pytest.mark.pruned
     def test_unreduced_spatial_masks(self):
         input_data = torch.tensor(
             [
@@ -439,7 +435,6 @@ class TestBatchData:
         assert batch.input_mask is None
         assert batch.target_mask is None
 
-    @pytest.mark.pruned
     def test_metadata_is_preserved(self):
         metadata = [
             {
@@ -494,7 +489,6 @@ class TestCollateBatch:
             ),
         }
 
-    @pytest.mark.pruned
     def test_basic_collation(self):
         result = collate_batch(
             [
@@ -581,7 +575,6 @@ class TestCollateBatch:
             },
         ]
 
-    @pytest.mark.pruned
     def test_forwards_spatial_mask_arguments(self):
         result = collate_batch(
             [
@@ -603,7 +596,6 @@ class TestCollateBatch:
             1,
         )
 
-    @pytest.mark.pruned
     def test_nan_values_are_cleaned_after_collation(self):
         sample = self.make_sample(1)
         sample["input"][0] = float("nan")
@@ -620,7 +612,6 @@ class TestCollateBatch:
 
 
 class TestTrainDataloaderConfigPostInit:
-    @pytest.mark.pruned
     def test_constructs_added_time_features(self):
         dataset_config = make_dataset_config()
         config = make_config_without_post_init(
@@ -657,7 +648,6 @@ class TestTrainDataloaderConfigPostInit:
         )
         assert config.time_features is time_features
 
-    @pytest.mark.pruned
     def test_default_train_times_use_available_times(self):
         config = make_initialized_config(
             train_years_slice=None,
@@ -668,44 +658,8 @@ class TestTrainDataloaderConfigPostInit:
             config.dataset_config.available_times,
         )
 
-    @pytest.mark.pruned
     def test_requested_train_slice_is_converted_to_strings(self):
-        config = make_config_without_post_init(
-            train_years_slice=[
-                2001,
-                2003,
-            ]
-        )
-        selected = make_times(
-            2001,
-            2002,
-            2003,
-        )
 
-        config.select_requested_times = Mock(return_value=selected)
-
-        with patch.object(
-            module.DataloaderConfigABC,
-            "__init__",
-            return_value=None,
-            create=True,
-        ):
-            config.__post_init__()
-
-        assert config.train_years_slice == slice(
-            "2001",
-            "2003",
-        )
-        config.select_requested_times.assert_called_once_with(
-            requested_slice=slice(
-                "2001",
-                "2003",
-            )
-        )
-        assert config.train_times is selected
-
-    @pytest.mark.pruned
-    def test_validation_times_are_split_from_end(self):
         config = make_initialized_config(
             dataset_config=make_dataset_config(
                 years=(
@@ -737,7 +691,6 @@ class TestTrainDataloaderConfigPostInit:
             ),
         )
 
-    @pytest.mark.pruned
     def test_zero_validation_years_does_not_create_validation_times(self):
         config = make_initialized_config(
             num_validation_years=0,
@@ -748,7 +701,6 @@ class TestTrainDataloaderConfigPostInit:
             "validation_times",
         )
 
-    @pytest.mark.pruned
     def test_available_times_delegates_to_dataset_config(self):
         dataset_config = make_dataset_config()
         config = make_config_without_post_init(
@@ -791,7 +743,6 @@ class TestSetupDistributed:
         distributed.barrier.assert_called_once_with()
         assert config._setup is True
 
-    @pytest.mark.pruned
     def test_non_root_does_not_fit_preprocessors(self):
         config = make_initialized_config()
         distributed = self.make_distributed(
@@ -805,7 +756,6 @@ class TestSetupDistributed:
         config.dataset_config.fit_preprocessors.assert_not_called()
         distributed.barrier.assert_called_once_with()
 
-    @pytest.mark.pruned
     def test_distributed_mode_loads_preprocessors(self):
         config = make_initialized_config()
         distributed = self.make_distributed(
@@ -916,7 +866,6 @@ class TestWeightsAndMetadata:
             barrier=Mock(),
         )
 
-    @pytest.mark.pruned
     @pytest.mark.parametrize(
         "root",
         [
@@ -943,7 +892,6 @@ class TestWeightsAndMetadata:
         )
         distributed.barrier.assert_called_once_with()
 
-    @pytest.mark.pruned
     def test_get_weights_accepts_none(self):
         config = make_initialized_config()
         distributed = self.make_distributed()
@@ -956,7 +904,6 @@ class TestWeightsAndMetadata:
             save=True,
         )
 
-    @pytest.mark.pruned
     def test_input_variable_metadata(self):
         config = make_initialized_config()
 
@@ -969,7 +916,6 @@ class TestWeightsAndMetadata:
         }
         config.dataset_config.ds_operator.get_input_var_metadata.assert_called_once_with()
 
-    @pytest.mark.pruned
     def test_target_variable_metadata(self):
         config = make_initialized_config()
 

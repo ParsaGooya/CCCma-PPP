@@ -27,11 +27,8 @@ logging.raiseExceptions = False
 
 
 class StringUtils:
-    """String manipulation utilities"""
-
     @staticmethod
     def clean_name(value: Any) -> str:
-        """Convert value to filesystem-safe name"""
         value = str(value).replace("None", "none")
         value = re.sub(r"[^A-Za-z0-9_.-]+", "_", value)
         value = re.sub(r"_+", "_", value)
@@ -39,16 +36,12 @@ class StringUtils:
 
     @staticmethod
     def serialize_json(value: Any) -> str:
-        """Convert value to JSON string"""
         return json.dumps(value, sort_keys=True, default=str)
 
 
 class LoggingUtils:
-    """Logging utilities"""
-
     @staticmethod
     def cleanup_handlers() -> None:
-        """Close all logging handlers"""
         logger_names = ["", "training", "inference"]
         logger_names.extend(
             name
@@ -71,14 +64,12 @@ class LoggingUtils:
 
     @staticmethod
     def append_exception(log_path: Path) -> None:
-        """Append exception traceback to log file"""
         log_path.parent.mkdir(parents=True, exist_ok=True)
         with log_path.open("a", encoding="utf-8") as file:
             traceback.print_exc(file=file)
 
     @staticmethod
     def run_silenced(function: Callable[[], Any], log_path: Path) -> Any:
-        """Run function and capture output to log file"""
         log_path.parent.mkdir(parents=True, exist_ok=True)
         LoggingUtils.cleanup_handlers()
 
@@ -93,11 +84,8 @@ class LoggingUtils:
 
 
 class TensorUtils:
-    """Tensor manipulation utilities"""
-
     @staticmethod
     def scalar_value(value: Any) -> Any:
-        """Convert tensors/arrays to Python scalars"""
         if isinstance(value, torch.Tensor):
             if value.numel() == 1:
                 return value.detach().cpu().item()
@@ -112,7 +100,6 @@ class TensorUtils:
 
     @staticmethod
     def canonical_value(value: Any) -> Any:
-        """Convert values to canonical form for consistent JSON serialization"""
         value = TensorUtils.scalar_value(value)
 
         if isinstance(value, dict):
@@ -136,14 +123,12 @@ class TensorUtils:
 
     @staticmethod
     def extract_metadata(batch: Any) -> Any:
-        """Extract metadata from batch"""
         if isinstance(batch, dict):
             return batch.get("metadata")
         return getattr(batch, "metadata", None)
 
     @staticmethod
     def flatten_metadata(metadata: Any) -> list:
-        """Convert metadata to list of dicts"""
         if metadata is None:
             return []
         if isinstance(metadata, list):
@@ -173,7 +158,6 @@ class TensorUtils:
 
     @staticmethod
     def analyze_mask(mask: torch.Tensor, name: str = "mask") -> dict[str, Any]:
-        """Analyze properties of a spatial mask tensor"""
         if mask is None:
             return {"present": False}
 
@@ -199,11 +183,8 @@ class TensorUtils:
 
 
 class PreprocessingUtils:
-    """Preprocessing-specific utilities for fitted pipeline inspection"""
-
     @staticmethod
     def tensor_summary(value: torch.Tensor) -> dict[str, Any]:
-        """Return tensor statistics"""
         cpu_value = value.detach().cpu()
         result: dict[str, Any] = {
             "shape": list(cpu_value.shape),
@@ -238,13 +219,11 @@ class PreprocessingUtils:
 
     @staticmethod
     def array_summary(array: Any) -> dict[str, Any]:
-        """Create summary for NumPy array or xarray"""
         try:
             import xarray as xr
         except ImportError:
             xr = None
 
-        # Handle xarray
         if xr is not None and isinstance(array, xr.DataArray):
             arr_np = np.asarray(array.values)
             result = {
@@ -266,7 +245,6 @@ class PreprocessingUtils:
                 "coords": list(array.coords.keys()),
             }
 
-        # Handle NumPy
         if isinstance(array, np.ndarray):
             result = {
                 "type": "numpy.ndarray",
@@ -281,7 +259,6 @@ class PreprocessingUtils:
 
     @staticmethod
     def _numeric_summary(array: Any) -> dict[str, Any]:
-        """Extract numeric statistics from array"""
         result: dict[str, Any] = {}
 
         if np.issubdtype(array.dtype, np.number):
@@ -302,7 +279,6 @@ class PreprocessingUtils:
 
     @staticmethod
     def summarize_value(value: Any) -> dict[str, Any]:
-        """Create JSON-safe summary of fitted value (mean, std, etc)"""
         try:
             import xarray as xr
         except ImportError:
@@ -330,7 +306,6 @@ class PreprocessingUtils:
         configured_steps: list[dict[str, Any]],
         output_dir: Path,
     ) -> dict[str, Any]:
-        """Inspect and export fitted preprocessing pipeline state"""
         source_dir = output_dir / source_name
         source_dir.mkdir(parents=True, exist_ok=True)
 
@@ -342,7 +317,6 @@ class PreprocessingUtils:
             "fitted_preprocessors": [],
         }
 
-        # Inspect each fitted preprocessor in the pipeline
         if hasattr(pipeline, "preprocessors"):
             for idx, (step_config, fitted_preprocessor) in enumerate(
                 zip(configured_steps, pipeline.preprocessors)
@@ -357,7 +331,6 @@ class PreprocessingUtils:
                     "fitted_attributes": {},
                 }
 
-                # Extract fitted statistics (mean_, std_, etc)
                 for attr_name in dir(fitted_preprocessor):
                     if attr_name.endswith("_") and not attr_name.startswith("_"):
                         attr_value = getattr(fitted_preprocessor, attr_name, None)
@@ -368,7 +341,6 @@ class PreprocessingUtils:
 
                 result["fitted_preprocessors"].append(preprocessor_info)
 
-        # Save detailed report
         report_path = source_dir / "fitted_pipeline_report.json"
         with report_path.open("w", encoding="utf-8") as f:
             json.dump(result, f, indent=2, sort_keys=True, default=str)
@@ -377,12 +349,11 @@ class PreprocessingUtils:
 
     @staticmethod
     def find_joblib_files(case_dir: Path) -> list[Path]:
-        """Find all .joblib files under case directory (excluding subdirs)"""
         joblib_files = []
         for path in case_dir.glob("*.joblib"):
             if path.is_file():
                 joblib_files.append(path.resolve())
-        # Also check preprocessing_pipeline subdirectory
+
         for path in (case_dir / "preprocessing_pipeline").glob("*.joblib"):
             if path.is_file():
                 joblib_files.append(path.resolve())
@@ -390,7 +361,6 @@ class PreprocessingUtils:
 
     @staticmethod
     def classify_joblib_source(path: Path) -> str | None:
-        """Classify joblib by filename pattern"""
         name = path.name.lower()
         if "observation" in name or "obs" in name:
             return "observation"
@@ -402,10 +372,8 @@ class PreprocessingUtils:
 
     @staticmethod
     def find_source_joblib(case_dir: Path, *, source_name: str) -> Path | None:
-        """Find joblib file for a specific source (model, observation, condition)"""
         all_joblobs = PreprocessingUtils.find_joblib_files(case_dir)
 
-        # Try exact match first
         source_matches = [
             p
             for p in all_joblobs
@@ -415,11 +383,9 @@ class PreprocessingUtils:
         if len(source_matches) == 1:
             return source_matches[0]
 
-        # If only one joblib exists, assume it's for this source
         if len(all_joblobs) == 1:
             return all_joblobs[0]
 
-        # Ambiguous
         if len(source_matches) > 1:
             raise AssertionError(
                 f"Multiple joblib files for {source_name}: "
@@ -430,7 +396,6 @@ class PreprocessingUtils:
 
     @staticmethod
     def copy_joblib(joblib_path: Path, *, output_dir: Path) -> Path:
-        """Copy joblib file to output directory"""
         output_dir.mkdir(parents=True, exist_ok=True)
         destination = output_dir / joblib_path.name
         if joblib_path.resolve() != destination.resolve():
@@ -445,7 +410,6 @@ class PreprocessingUtils:
         configured_steps: list[dict[str, Any]],
         output_dir: Path,
     ) -> dict[str, Any]:
-        """Load joblib and generate inspection report"""
         pipeline = joblib.load(joblib_path)
         if pipeline is None:
             raise AssertionError(f"joblib.load returned None for {joblib_path}")
@@ -459,8 +423,6 @@ class PreprocessingUtils:
 
 
 class OutputFetcher:
-    """Generic output fetcher for any scenario"""
-
     def __init__(self, output_dir: Path, max_plot_channels: int = 16):
         self.output_dir = output_dir
         self.plot_dir = output_dir / "plots"
@@ -476,7 +438,6 @@ class OutputFetcher:
         batch_sizes: Optional[list[int]] = None,
         batch_index: int = 0,
     ) -> None:
-        """Save batch metadata to JSON"""
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         if batch_sizes is None:
@@ -510,7 +471,6 @@ class OutputFetcher:
         *,
         batch_index: int,
     ) -> None:
-        """Save masks from batch as NumPy and PyTorch files"""
         self.raw_data_dir.mkdir(parents=True, exist_ok=True)
 
         mask_fields = ["input_mask", "target_mask", "spatial_mask"]
@@ -529,7 +489,6 @@ class OutputFetcher:
             if mask is None:
                 continue
 
-            # Convert to numpy if it's a tensor
             if isinstance(mask, torch.Tensor):
                 mask_np = mask.detach().cpu().numpy()
             elif isinstance(mask, np.ndarray):
@@ -537,16 +496,13 @@ class OutputFetcher:
             else:
                 continue
 
-            # Save as numpy file
             np_output = self.raw_data_dir / f"{field_name}.npy"
             np.save(np_output, mask_np)
 
-            # Also save as PyTorch file if it was a tensor
             if isinstance(mask, torch.Tensor):
                 pt_output = self.raw_data_dir / f"{field_name}.pt"
                 torch.save(mask, pt_output)
 
-            # Record statistics
             masks_metadata["masks"][field_name] = {
                 "shape": tuple(mask_np.shape),
                 "dtype": str(mask_np.dtype),
@@ -557,7 +513,6 @@ class OutputFetcher:
                 "analysis": TensorUtils.analyze_mask(mask, name=field_name),
             }
 
-        # Save metadata JSON
         metadata_output = self.raw_data_dir / "masks_metadata.json"
         with metadata_output.open("w") as f:
             json.dump(masks_metadata, f, indent=2, default=str)
@@ -569,7 +524,6 @@ class OutputFetcher:
         metadata: list[Any],
         batch_index: int,
     ) -> None:
-        """Export masks and data tensors together"""
         self.raw_data_dir.mkdir(parents=True, exist_ok=True)
 
         export_data = {
@@ -584,7 +538,6 @@ class OutputFetcher:
             "mask_fields": {},
         }
 
-        # Save data tensors
         data_fields = ["input", "target", "added_features"]
         for field_name in data_fields:
             if isinstance(batch, dict):
@@ -595,7 +548,6 @@ class OutputFetcher:
             if data is None:
                 continue
 
-            # Convert to numpy if tensor
             if isinstance(data, torch.Tensor):
                 data_np = data.detach().cpu().numpy()
             elif isinstance(data, np.ndarray):
@@ -603,16 +555,13 @@ class OutputFetcher:
             else:
                 continue
 
-            # Save as numpy file
             np_output = self.raw_data_dir / f"{field_name}_data.npy"
             np.save(np_output, data_np)
 
-            # Also save as PyTorch file if it was a tensor
             if isinstance(data, torch.Tensor):
                 pt_output = self.raw_data_dir / f"{field_name}_data.pt"
                 torch.save(data, pt_output)
 
-            # Record in metadata
             export_data["data_fields"][field_name] = {
                 "shape": tuple(data_np.shape),
                 "dtype": str(data_np.dtype),
@@ -626,7 +575,6 @@ class OutputFetcher:
                 else None,
             }
 
-        # Save mask tensors
         mask_fields = ["input_mask", "target_mask", "spatial_mask"]
         for field_name in mask_fields:
             if isinstance(batch, dict):
@@ -637,7 +585,6 @@ class OutputFetcher:
             if mask is None:
                 continue
 
-            # Convert to numpy if tensor
             if isinstance(mask, torch.Tensor):
                 mask_np = mask.detach().cpu().numpy()
             elif isinstance(mask, np.ndarray):
@@ -645,16 +592,13 @@ class OutputFetcher:
             else:
                 continue
 
-            # Save as numpy file
             np_output = self.raw_data_dir / f"{field_name}.npy"
             np.save(np_output, mask_np)
 
-            # Also save as PyTorch file if it was a tensor
             if isinstance(mask, torch.Tensor):
                 pt_output = self.raw_data_dir / f"{field_name}.pt"
                 torch.save(mask, pt_output)
 
-            # Record in metadata
             export_data["mask_fields"][field_name] = {
                 "shape": tuple(mask_np.shape),
                 "dtype": str(mask_np.dtype),
@@ -671,13 +615,11 @@ class OutputFetcher:
                 else None,
             }
 
-        # Save comprehensive metadata JSON
         metadata_output = self.raw_data_dir / "export_metadata.json"
         with metadata_output.open("w") as f:
             json.dump(export_data, f, indent=2, default=str)
 
     def extract_and_save_premade_mask(self, dataset: Any) -> dict[str, Any]:
-        """Extract the premade mask from dataset and save it"""
         masks_dir = self.raw_data_dir / "masks"
         masks_dir.mkdir(parents=True, exist_ok=True)
 
@@ -694,8 +636,7 @@ class OutputFetcher:
         try:
             mask_data = dataset.mask
 
-            # Convert xarray to numpy if needed
-            if hasattr(mask_data, "values"):  # xarray.DataArray
+            if hasattr(mask_data, "values"):
                 mask_np = mask_data.values
                 results["mask_metadata"]["type"] = "xarray.DataArray"
                 results["mask_metadata"]["dims"] = (
@@ -710,13 +651,11 @@ class OutputFetcher:
                 mask_np = np.asarray(mask_data)
                 results["mask_metadata"]["type"] = type(mask_data).__name__
 
-            # Save as numpy
             np_output = masks_dir / "premade_mask.npy"
             np.save(np_output, mask_np)
             results["premade_mask_file"] = str(np_output)
             results["premade_mask_extracted"] = True
 
-            # Save metadata
             results["mask_metadata"].update(
                 {
                     "shape": tuple(mask_np.shape),
@@ -734,7 +673,6 @@ class OutputFetcher:
                     100.0 * np.sum(mask_np == 1) / mask_np.size, 2
                 )
 
-            # Save metadata JSON
             metadata_output = masks_dir / "premade_mask_metadata.json"
             with metadata_output.open("w") as f:
                 json.dump(
@@ -756,15 +694,6 @@ class OutputFetcher:
     def plot_premade_mask(
         self, dataset: Any, lead_times: Optional[list[int]] = None
     ) -> bool:
-        """Plot the premade mask if available, using lead_times for x-axis labels
-
-        Parameters
-        ----------
-        dataset : Any
-            Dataset with premade mask
-        lead_times : list[int], optional
-            Lead times to use for x-axis. If None, tries to extract from dataset config.
-        """
         masks_dir = self.raw_data_dir / "masks"
         masks_dir.mkdir(parents=True, exist_ok=True)
 
@@ -774,22 +703,18 @@ class OutputFetcher:
         try:
             mask_data = dataset.mask
 
-            # Convert to numpy
             if hasattr(mask_data, "values"):
                 mask_np = mask_data.values
             else:
                 mask_np = np.asarray(mask_data)
 
-            # Squeeze to 2D for visualization
             while mask_np.ndim > 2:
                 mask_np = mask_np[0]
 
             if mask_np.ndim != 2:
                 return False
 
-            # Try to extract lead_times if not provided
             if lead_times is None:
-                # Try from dataset config
                 if hasattr(dataset, "config") and isinstance(dataset.config, dict):
                     lead_times_cfg = dataset.config.get("lead_times")
                     if isinstance(lead_times_cfg, np.ndarray):
@@ -810,7 +735,6 @@ class OutputFetcher:
                                 )
                             )
 
-                # Try from dataset attribute
                 if lead_times is None and hasattr(dataset, "lead_times"):
                     lt = dataset.lead_times
                     if isinstance(lt, np.ndarray):
@@ -823,7 +747,6 @@ class OutputFetcher:
                         except (TypeError, ValueError):
                             pass
 
-            # Create plot
             figure, axes = plt.subplots(1, 1, figsize=(16, 8))
             im = axes.imshow(
                 mask_np,
@@ -840,28 +763,23 @@ class OutputFetcher:
             )
             axes.set_ylabel("Y (spatial)", fontsize=11)
 
-            # Get mask dimensions
             mask_height, mask_width = mask_np.shape
 
-            # Set grid ticks between pixels (not on pixels)
             axes.set_xticks(np.arange(-0.5, mask_width, 1), minor=False)
             axes.set_yticks(np.arange(-0.5, mask_height, 1), minor=False)
 
-            # Set x-axis labels to lead times if available
             if lead_times is not None:
                 axes.set_xlabel("Lead Time", fontsize=11)
 
                 if len(lead_times) == mask_width:
-                    # Show every Nth label to avoid jambling
-                    step = max(1, mask_width // 15)  # Show ~15 labels max
+                    step = max(1, mask_width // 15)
                     tick_positions = np.arange(0, mask_width, step)
                     axes.set_xticks(tick_positions, minor=False)
 
                     labels = [str(lead_times[i]) for i in tick_positions]
                     axes.set_xticklabels(labels, fontsize=9, rotation=45, ha="right")
                 else:
-                    # Scale lead times to mask width
-                    step = max(1, mask_width // 15)  # Show ~15 labels max
+                    step = max(1, mask_width // 15)
                     tick_positions = np.arange(0, mask_width, step)
                     axes.set_xticks(tick_positions, minor=False)
 
@@ -875,7 +793,6 @@ class OutputFetcher:
                         scaled_labels, fontsize=9, rotation=45, ha="right"
                     )
 
-                    # Add info text
                     axes.text(
                         0.5,
                         -0.12,
@@ -897,13 +814,11 @@ class OutputFetcher:
                     ha="right",
                 )
 
-            # Set y-axis labels at pixel centers
-            y_step = max(1, mask_height // 15)  # Show ~15 labels max
+            y_step = max(1, mask_height // 15)
             y_positions = np.arange(0, mask_height, y_step)
             axes.set_yticks(y_positions, minor=False)
             axes.set_yticklabels([str(int(i)) for i in y_positions], fontsize=9)
 
-            # Add grid - fully visible, overlaid on top (at pixel edges)
             axes.grid(
                 True,
                 which="major",
@@ -912,12 +827,11 @@ class OutputFetcher:
                 linewidth=0.8,
                 alpha=0.7,
             )
-            axes.set_axisbelow(False)  # Grid on top of image
+            axes.set_axisbelow(False)
 
             cbar = figure.colorbar(im, ax=axes, shrink=0.8)
             cbar.set_label("Valid (1) / Masked (0)", fontsize=10)
 
-            # Add statistics
             is_binary = bool(np.all(np.isin(mask_np, [0, 1])))
             if is_binary:
                 valid_pct = 100.0 * np.sum(mask_np == 1) / mask_np.size
@@ -952,7 +866,6 @@ class OutputFetcher:
             return False
 
     def compare_premade_vs_nan_masks(self, dataset: Any, batch: Any) -> dict[str, Any]:
-        """Compare premade mask (from dataset) with NaN-derived masks (from batch)"""
         masks_dir = self.raw_data_dir / "masks"
         masks_dir.mkdir(parents=True, exist_ok=True)
 
@@ -963,7 +876,6 @@ class OutputFetcher:
             "comparison": {},
         }
 
-        # Get premade mask
         if not hasattr(dataset, "mask") or dataset.mask is None:
             return results
 
@@ -978,7 +890,6 @@ class OutputFetcher:
         except Exception:
             return results
 
-        # Get NaN-derived masks
         if isinstance(batch, dict):
             input_mask = batch.get("input_mask")
             input_data = batch.get("input")
@@ -992,13 +903,11 @@ class OutputFetcher:
         results["nan_derived_masks_present"] = True
 
         try:
-            # Convert input_mask to numpy
             if isinstance(input_mask, torch.Tensor):
                 input_mask_np = input_mask.detach().cpu().numpy()
             else:
                 input_mask_np = np.asarray(input_mask)
 
-            # Reduce dimensions for comparison
             premade_2d = premade_np
             while premade_2d.ndim > 2:
                 premade_2d = premade_2d[0]
@@ -1007,7 +916,6 @@ class OutputFetcher:
             while input_mask_2d.ndim > 2:
                 input_mask_2d = input_mask_2d[0]
 
-            # Try to compare
             if premade_2d.shape == input_mask_2d.shape:
                 premade_bool = (premade_2d > 0.5).astype(bool)
                 input_mask_bool = (input_mask_2d > 0.5).astype(bool)
@@ -1042,7 +950,6 @@ class OutputFetcher:
         *,
         name: str,
     ) -> None:
-        """Plot tensor channels - handles all tensor shapes correctly"""
         if tensor is None or not isinstance(tensor, torch.Tensor) or tensor.ndim < 2:
             return
 
@@ -1056,19 +963,15 @@ class OutputFetcher:
             try:
                 value = tensor.detach().float().cpu()
 
-                # Handle different tensor shapes consistently
                 if value.ndim >= 4:
-                    value = value[0, ch_idx]  # (B, C, H, W) → (H, W)
+                    value = value[0, ch_idx]
                 elif value.ndim == 3:
-                    # Might be B, C, L
-                    value = value[ch_idx]  # (C, H, W) → (H, W)
+                    value = value[ch_idx]
                 elif value.ndim == 2:
-                    # NEW: Handle 2D tensors (B, features) → reshape to (B, features) as image
-                    value = value[:, ch_idx : ch_idx + 1]  # Extract column as 2D image
+                    value = value[:, ch_idx : ch_idx + 1]
                 else:
                     continue
 
-                # Squeeze remaining extra dimensions
                 while value.ndim > 2:
                     value = value[0]
 
@@ -1100,12 +1003,6 @@ class OutputFetcher:
         name: str,
         spatial_shape: tuple[int, int] = (60, 120),
     ) -> None:
-        """
-        Plot tensor channels from flattened data by reshaping to 2D spatial grid.
-
-        Handles shapes:
-        - (B, C, flattened) where flattened = H*W
-        """
         print(
             f"DEBUG plot_tensor_channels_unflattened START: name={name}, tensor.shape={tensor.shape}, spatial_shape={spatial_shape}"
         )
@@ -1124,7 +1021,6 @@ class OutputFetcher:
         channels_to_plot = min(num_channels, self.max_plot_channels)
         print(f"DEBUG: channels_to_plot={channels_to_plot}")
 
-        # Reshape from (B, C, flattened) to (B, C, H, W) if needed
         tensor_to_plot = tensor
         if tensor.ndim == 3:
             batch_size, num_ch, flattened = tensor.shape
@@ -1157,13 +1053,12 @@ class OutputFetcher:
                 value = tensor_to_plot.detach().float().cpu()
                 print(f"DEBUG: value.shape={value.shape}, value.ndim={value.ndim}")
 
-                # Extract batch 0, channel ch_idx
                 if value.ndim >= 4:
                     print(f"DEBUG: Extracting from 4D tensor: value[0, {ch_idx}]")
-                    value = value[0, ch_idx]  # (B, C, H, W) → (H, W)
+                    value = value[0, ch_idx]
                 elif value.ndim == 3:
                     print(f"DEBUG: Extracting from 3D tensor: value[{ch_idx}]")
-                    value = value[ch_idx]  # (C, H, W) → (H, W)
+                    value = value[ch_idx]
                 else:
                     print(f"DEBUG: Skipping - value.ndim={value.ndim}")
                     continue
@@ -1172,7 +1067,6 @@ class OutputFetcher:
                     f"DEBUG: After extraction: value.shape={value.shape}, value.ndim={value.ndim}"
                 )
 
-                # Squeeze remaining extra dimensions
                 while value.ndim > 2:
                     print(f"DEBUG: Squeezing - value.shape={value.shape}")
                     value = value[0]
@@ -1193,7 +1087,6 @@ class OutputFetcher:
                 height, width = image.shape
                 aspect_ratio = height / width
 
-                # Scale figure to match image aspect ratio
                 fig_width = 12
                 fig_height = fig_width * aspect_ratio
 
@@ -1201,12 +1094,10 @@ class OutputFetcher:
                 im = axes.imshow(image, origin="lower", aspect="auto", cmap="viridis")
                 axes.set_title(f"{name}, channel {ch_idx}")
 
-                # Get ACTUAL image dimensions (not hardcoded)
                 height, width = image.shape
                 axes.set_xlabel("X (longitude)")
                 axes.set_ylabel("Y (latitude)")
 
-                # Create dynamic ticks based on actual dimensions
                 x_ticks = np.linspace(0, width - 1, min(6, width), dtype=int)
                 y_ticks = np.linspace(0, height - 1, min(6, height), dtype=int)
 
@@ -1241,18 +1132,6 @@ class OutputFetcher:
         name: str,
         lead_times: Optional[list[int]] = None,
     ) -> None:
-        """
-        Plot binary mask with optional lead times on x-axis.
-
-        Parameters
-        ----------
-        mask : torch.Tensor
-            Mask tensor, typically shape (1, flattened) or (H, W)
-        name : str
-            Name of the mask for plot title
-        lead_times : list[int], optional
-            Lead times to use as x-axis labels
-        """
         if mask is None or not isinstance(mask, torch.Tensor):
             return
 
@@ -1270,7 +1149,6 @@ class OutputFetcher:
         axes.set_title(f"{name} - Mask")
         axes.set_ylabel("Y")
 
-        # Set x-axis to lead times if provided
         if lead_times is not None and len(lead_times) == mask_np.shape[1]:
             axes.set_xlabel("Lead Time")
             axes.set_xticks(range(0, len(lead_times), max(1, len(lead_times) // 10)))
@@ -1308,9 +1186,6 @@ class OutputFetcher:
         *,
         name: str,
     ) -> None:
-        """
-        Plot added features with proper sample index labeling.
-        """
         if tensor is None or not isinstance(tensor, torch.Tensor) or tensor.ndim != 2:
             return
 
@@ -1327,7 +1202,6 @@ class OutputFetcher:
 
                 figure, axes = plt.subplots(1, 1, figsize=(10, 6))
 
-                # Create bar plot with sample indices on x-axis
                 sample_indices = np.arange(len(feature_values))
                 axes.bar(
                     sample_indices,
@@ -1335,19 +1209,17 @@ class OutputFetcher:
                     color="steelblue",
                     alpha=0.7,
                     edgecolor="navy",
-                    width=0.6,  # Slightly narrower bars for better appearance
+                    width=0.6,
                 )
 
                 axes.set_title(f"{name}, channel {feat_idx:03d}")
                 axes.set_xlabel("Sample Index")
                 axes.set_ylabel("Value")
 
-                # Set x-axis ticks to show only sample indices (not all intermediate values)
                 if batch_size <= 10:
                     axes.set_xticks(sample_indices)
                     axes.set_xticklabels([str(i) for i in sample_indices])
                 else:
-                    # For larger batches, show fewer ticks
                     num_ticks = min(11, batch_size + 1)
                     tick_positions = np.linspace(
                         0, batch_size - 1, num_ticks, dtype=int
@@ -1355,7 +1227,6 @@ class OutputFetcher:
                     axes.set_xticks(tick_positions)
                     axes.set_xticklabels([str(i) for i in tick_positions])
 
-                # Calculate statistics
                 vmin = float(np.nanmin(feature_values))
                 vmax = float(np.nanmax(feature_values))
                 vmean = float(np.nanmean(feature_values))
@@ -1388,38 +1259,30 @@ class OutputFetcher:
 
     @staticmethod
     def _detect_spatial_shape(flattened_size: int) -> tuple[int, int] | None:
-        """Auto-detect spatial shape (H, W) from flattened size.
 
-        Returns the most reasonable (H, W) pair where H*W = flattened_size,
-        preferring square-ish grids close to common climate grid sizes.
-        """
-        # Known common sizes first
         known_sizes = {
-            7200: (60, 120),  # Common climate grid
-            8256: (64, 129),  # Observation grids
+            7200: (60, 120),
+            8256: (64, 129),
         }
         if flattened_size in known_sizes:
             return known_sizes[flattened_size]
 
-        # Auto-detect: find all divisors
         divisors = []
         for h in range(1, int(flattened_size**0.5) + 1):
             if flattened_size % h == 0:
                 w = flattened_size // h
-                # Prefer roughly square-ish grids
+
                 aspect_ratio = max(h, w) / min(h, w)
                 divisors.append((aspect_ratio, h, w))
 
         if not divisors:
             return None
 
-        # Sort by aspect ratio (closest to 1 = most square-ish)
         divisors.sort()
         _, h, w = divisors[0]
         return (h, w)
 
     def plot_batch(self, batch: Any, loader: Any = None) -> None:
-        """Plot all data and masks from batch - handles both flattened and spatial data"""
         if isinstance(batch, dict):
             input_tensor = batch.get("input")
             target_tensor = batch.get("target")
@@ -1439,7 +1302,6 @@ class OutputFetcher:
             target_mask = getattr(batch, "target_mask", None)
             metadata = getattr(batch, "metadata", None)
 
-        # Extract spatial shapes from loader if available
         spatial_shape_input = None
         spatial_shape_target = None
 
@@ -1458,7 +1320,6 @@ class OutputFetcher:
                 except (ValueError, TypeError):
                     pass
 
-        # Extract lead times from metadata if available
         lead_times = None
         if isinstance(metadata, dict) and "lead_time" in metadata:
             if isinstance(metadata.get("lead_time"), (list, tuple)):
@@ -1466,7 +1327,6 @@ class OutputFetcher:
             elif isinstance(metadata.get("lead_time"), (int, float)):
                 lead_times = [metadata["lead_time"]]
 
-        # Plot data tensors with spatial shapes from loader or auto-detected
         if isinstance(input_tensor, torch.Tensor):
             print(f"DEBUG input: shape={input_tensor.shape}, ndim={input_tensor.ndim}")
             if input_tensor.ndim == 3:
@@ -1520,7 +1380,6 @@ class OutputFetcher:
         if isinstance(added_features, torch.Tensor):
             self.plot_tensor_channels(added_features, name="added_features")
 
-        # Plot all masks with lead times
         if isinstance(input_mask, torch.Tensor):
             print(f"DEBUG input_mask: shape={input_mask.shape}")
             self.plot_mask(input_mask, name="input_mask", lead_times=lead_times)
@@ -1539,23 +1398,18 @@ class OutputFetcher:
 
 
 class ConfigManager:
-    """Base config management - override in subclasses"""
-
     @staticmethod
     def base_config() -> dict[str, Any]:
-        """Load base config - OVERRIDE THIS"""
         raise NotImplementedError("Subclass must implement base_config()")
 
     @staticmethod
     def apply_case_config(
         cfg: dict[str, Any], params: dict[str, Any]
     ) -> dict[str, Any]:
-        """Apply case params to config - OVERRIDE THIS"""
         raise NotImplementedError("Subclass must implement apply_case_config()")
 
     @staticmethod
     def write_yaml(cfg: dict[str, Any], output_path: Path) -> Path:
-        """Write config to YAML - reusable"""
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with output_path.open("w", encoding="utf-8") as f:
             yaml.safe_dump(cfg, f, sort_keys=False, default_flow_style=False)
@@ -1563,14 +1417,11 @@ class ConfigManager:
 
 
 class PathManager:
-    """Path generation for test cases"""
-
     def __init__(self, cases_dir: Path, output_dir: Path):
         self.cases_dir = cases_dir
         self.output_dir = output_dir
 
     def case_paths(self, case_name: str) -> dict[str, Path]:
-        """Return base case directory. Subclasses should extend this."""
         case_dir = self.cases_dir / StringUtils.clean_name(case_name)
         return {
             "case_dir": case_dir,
@@ -1589,8 +1440,6 @@ class PathManager:
 
 
 class ResultsManager:
-    """Results tracking and reporting"""
-
     def __init__(self, results_csv: Path, summary_path: Path, csv_columns: list[str]):
         self.results_csv = results_csv
         self.summary_path = summary_path
@@ -1642,7 +1491,6 @@ class ResultsManager:
         init_time_dim: str = "init_time",
         lead_time_dim: str = "lead_time",
     ) -> dict[str, Any]:
-        """Compute and save metadata statistics"""
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         if not metadata_list:
@@ -1673,11 +1521,8 @@ class ResultsManager:
 
 
 class DataModulesUtils:
-    """Utilities specific to data_modules testing"""
-
     @staticmethod
     def assert_tensor(name: str, value: Any) -> None:
-        """Check that value is a valid tensor"""
         if not isinstance(value, torch.Tensor):
             raise AssertionError(f"{name} is not a tensor: {type(value).__name__}")
         if value.numel() == 0:
@@ -1687,7 +1532,6 @@ class DataModulesUtils:
 
     @staticmethod
     def validate_masks_in_batch(batch: Any) -> dict[str, Any]:
-        """Validate all masks in batch"""
         mask_fields = ["input_mask", "target_mask", "spatial_mask"]
         results = {}
 
@@ -1706,7 +1550,6 @@ class DataModulesUtils:
     def test_dataset_getitem_format(
         dataset: Any, init_time_dim: str = "init_time", lead_time_dim: str = "lead_time"
     ) -> None:
-        """Test that dataset.__getitem__ returns proper format"""
         if len(dataset) <= 0:
             raise AssertionError("Dataset is empty")
 
@@ -1755,7 +1598,6 @@ class DataModulesUtils:
 
     @staticmethod
     def check_premade_mask_in_dataset(dataset: Any) -> dict[str, Any]:
-        """Check if the dataset has a premade mask that's not being returned"""
         results = {
             "has_mask_attribute": hasattr(dataset, "mask"),
             "mask_value": None,
@@ -1785,8 +1627,6 @@ class DataModulesUtils:
 
 
 class LimitedLoader:
-    """Wrapper that limits batch iteration"""
-
     def __init__(self, loader: Any, max_batches: int | None) -> None:
         self._loader = loader
         self._max_batches = max_batches

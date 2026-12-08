@@ -161,7 +161,6 @@ def wait_until(condition, timeout=1.0, interval=0.01):
     return bool(condition())
 
 
-@pytest.mark.pruned
 def test_default_configuration():
     instance = Monitor()
 
@@ -173,7 +172,6 @@ def test_default_configuration():
     assert instance.running is False
 
 
-@pytest.mark.pruned
 def test_monitor_factory():
     instance = monitor(
         cpu=True,
@@ -187,7 +185,6 @@ def test_monitor_factory():
     assert instance.interval == pytest.approx(0.25)
 
 
-@pytest.mark.pruned
 def test_gpu_zero_configuration(fake_pynvml):
     instance = Monitor(
         cpu=False,
@@ -216,7 +213,6 @@ def test_gpu_one_configuration(fake_pynvml):
     )
 
 
-@pytest.mark.pruned
 def test_multiple_gpu_configuration(fake_pynvml):
     instance = Monitor(
         cpu=False,
@@ -233,7 +229,6 @@ def test_multiple_gpu_configuration(fake_pynvml):
     )
 
 
-@pytest.mark.pruned
 def test_combined_gpu_configuration(fake_pynvml):
     instance = Monitor(
         cpu=False,
@@ -257,7 +252,6 @@ def test_invalid_interval(interval):
         Monitor(interval=interval)
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     "indices",
     [
@@ -290,7 +284,6 @@ def test_invalid_gpu_index_type(indices):
         Monitor(gpus=indices)
 
 
-@pytest.mark.pruned
 def test_ram_collection(basic_monitor):
     value = basic_monitor._ram_gb()
 
@@ -298,7 +291,6 @@ def test_ram_collection(basic_monitor):
     assert value >= 0.0
 
 
-@pytest.mark.pruned
 def test_cpu_collection(basic_monitor):
     basic_monitor._process.cpu_percent(interval=None)
 
@@ -308,7 +300,6 @@ def test_cpu_collection(basic_monitor):
     assert value >= 0.0
 
 
-@pytest.mark.pruned
 def test_cpu_and_ram_sample(basic_monitor, monkeypatch):
     monkeypatch.setattr(
         basic_monitor,
@@ -331,7 +322,6 @@ def test_cpu_and_ram_sample(basic_monitor, monkeypatch):
     assert "vram0" not in sample
 
 
-@pytest.mark.pruned
 def test_disabled_metrics_are_not_collected():
     instance = Monitor(
         cpu=False,
@@ -345,7 +335,6 @@ def test_disabled_metrics_are_not_collected():
     assert "ram" not in sample
 
 
-@pytest.mark.pruned
 def test_gpu_handles_are_initialized(fake_pynvml):
     instance = Monitor(
         cpu=False,
@@ -361,7 +350,6 @@ def test_gpu_handles_are_initialized(fake_pynvml):
     }
 
 
-@pytest.mark.pruned
 def test_gpu_zero_collection(fake_pynvml):
     instance = Monitor(
         cpu=False,
@@ -375,7 +363,6 @@ def test_gpu_zero_collection(fake_pynvml):
     assert vram == pytest.approx(50.0)
 
 
-@pytest.mark.pruned
 def test_gpu_one_collection(fake_pynvml):
     instance = Monitor(
         cpu=False,
@@ -418,7 +405,6 @@ def test_unavailable_gpu_returns_nan(fake_pynvml):
     assert 5 in instance._unavailable_gpus
 
 
-@pytest.mark.pruned
 def test_failed_gpu_initialization(monkeypatch):
     pynvml = Mock()
     pynvml.nvmlInit.side_effect = RuntimeError("NVML unavailable")
@@ -461,12 +447,10 @@ def test_gpu_query_failure(fake_pynvml):
     assert 0 in instance._unavailable_gpus
 
 
-@pytest.mark.pruned
 def test_initial_stage_is_root(basic_monitor):
     assert basic_monitor.current_stage() == "root"
 
 
-@pytest.mark.pruned
 def test_span_records_start_and_end(basic_monitor):
     with basic_monitor.span("work"):
         assert basic_monitor.current_stage() == "main.work"
@@ -493,7 +477,6 @@ def test_span_records_start_and_end(basic_monitor):
     assert dataframe.iloc[1]["t"] >= dataframe.iloc[0]["t"]
 
 
-@pytest.mark.pruned
 def test_nested_spans(basic_monitor):
     with basic_monitor.span("outer"):
         assert basic_monitor.current_stage() == "main.outer"
@@ -521,7 +504,6 @@ def test_nested_spans(basic_monitor):
     ]
 
 
-@pytest.mark.pruned
 def test_span_ends_after_exception(basic_monitor):
     with pytest.raises(RuntimeError):
         with basic_monitor.span("failure"):
@@ -536,7 +518,6 @@ def test_span_ends_after_exception(basic_monitor):
     assert basic_monitor.current_stage() == "root"
 
 
-@pytest.mark.pruned
 def test_empty_span_name(basic_monitor):
     with pytest.raises(
         ValueError,
@@ -546,7 +527,6 @@ def test_empty_span_name(basic_monitor):
             pass
 
 
-@pytest.mark.pruned
 def test_invalid_span_name_type(basic_monitor):
     with pytest.raises(
         TypeError,
@@ -556,7 +536,6 @@ def test_invalid_span_name_type(basic_monitor):
             pass
 
 
-@pytest.mark.pruned
 def test_root_checkpoint(basic_monitor):
     basic_monitor.checkpoint("ready")
 
@@ -567,7 +546,6 @@ def test_root_checkpoint(basic_monitor):
     assert dataframe.iloc[0]["stage"] == "main.ready"
 
 
-@pytest.mark.pruned
 def test_checkpoint_inside_span(basic_monitor):
     with basic_monitor.span("work"):
         basic_monitor.checkpoint("ready")
@@ -579,7 +557,6 @@ def test_checkpoint_inside_span(basic_monitor):
     assert checkpoint["stage"] == "main.work.ready"
 
 
-@pytest.mark.pruned
 def test_empty_checkpoint_name(basic_monitor):
     with pytest.raises(
         ValueError,
@@ -588,7 +565,6 @@ def test_empty_checkpoint_name(basic_monitor):
         basic_monitor.checkpoint("  ")
 
 
-@pytest.mark.pruned
 def test_invalid_checkpoint_name_type(basic_monitor):
     with pytest.raises(
         TypeError,
@@ -597,7 +573,6 @@ def test_invalid_checkpoint_name_type(basic_monitor):
         basic_monitor.checkpoint(123)
 
 
-@pytest.mark.pruned
 def test_observe_decorator(basic_monitor):
     @basic_monitor.observe
     def add(left, right):
@@ -620,7 +595,6 @@ def test_observe_decorator(basic_monitor):
     ]
 
 
-@pytest.mark.pruned
 def test_observe_rejects_non_callable(basic_monitor):
     with pytest.raises(
         TypeError,
@@ -629,7 +603,6 @@ def test_observe_rejects_non_callable(basic_monitor):
         basic_monitor.observe(123)
 
 
-@pytest.mark.pruned
 def test_start_and_stop_monitoring(basic_monitor):
     basic_monitor.start()
 
@@ -663,7 +636,6 @@ def test_start_twice_does_not_create_new_thread(
     basic_monitor.stop(timeout=1.0)
 
 
-@pytest.mark.pruned
 def test_start_with_clear(basic_monitor):
     basic_monitor.checkpoint("old")
 
@@ -682,7 +654,6 @@ def test_start_with_clear(basic_monitor):
     assert "checkpoint" not in set(dataframe["event"])
 
 
-@pytest.mark.pruned
 def test_stop_before_start(basic_monitor):
     basic_monitor.stop(timeout=1.0)
 
@@ -697,7 +668,6 @@ def test_negative_stop_timeout(basic_monitor):
         basic_monitor.stop(timeout=-1.0)
 
 
-@pytest.mark.pruned
 def test_context_manager():
     instance = Monitor(
         cpu=True,
@@ -715,7 +685,6 @@ def test_context_manager():
     assert instance.running is False
 
 
-@pytest.mark.pruned
 def test_context_manager_does_not_suppress_exception():
     instance = Monitor(
         cpu=True,
@@ -730,7 +699,6 @@ def test_context_manager_does_not_suppress_exception():
     assert instance.running is False
 
 
-@pytest.mark.pruned
 def test_clear_data(basic_monitor):
     basic_monitor.checkpoint("ready")
 
@@ -741,7 +709,6 @@ def test_clear_data(basic_monitor):
     assert basic_monitor.get_dataframe().empty
 
 
-@pytest.mark.pruned
 def test_dataframe_returns_copy(basic_monitor):
     basic_monitor.checkpoint("ready")
 
@@ -753,7 +720,6 @@ def test_dataframe_returns_copy(basic_monitor):
     assert second.loc[0, "stage"] == "main.ready"
 
 
-@pytest.mark.pruned
 def test_metric_names_with_all_resources(fake_pynvml):
     instance = Monitor(
         cpu=True,
@@ -771,7 +737,6 @@ def test_metric_names_with_all_resources(fake_pynvml):
     )
 
 
-@pytest.mark.pruned
 def test_empty_kalman_filter():
     result = Monitor._kalman_filter([])
 
@@ -779,7 +744,6 @@ def test_empty_kalman_filter():
     assert result.size == 0
 
 
-@pytest.mark.pruned
 def test_kalman_filter_preserves_length():
     values = np.array([1.0, 2.0, 3.0, 4.0])
 
@@ -789,7 +753,6 @@ def test_kalman_filter_preserves_length():
     assert np.isfinite(result).all()
 
 
-@pytest.mark.pruned
 def test_kalman_filter_handles_nan():
     values = np.array([np.nan, 2.0, np.nan, 4.0])
 
@@ -842,7 +805,6 @@ def test_no_smoothing():
     assert result is series
 
 
-@pytest.mark.pruned
 def test_ema_smoothing():
     series = pd.Series([1.0, 2.0, 3.0])
 
@@ -857,7 +819,6 @@ def test_ema_smoothing():
     assert result.iloc[0] == pytest.approx(1.0)
 
 
-@pytest.mark.pruned
 def test_invalid_ema_alpha():
     series = pd.Series([1.0, 2.0, 3.0])
 
@@ -872,7 +833,6 @@ def test_invalid_ema_alpha():
         )
 
 
-@pytest.mark.pruned
 def test_rolling_smoothing():
     series = pd.Series([1.0, 2.0, 3.0, 4.0])
 
@@ -944,7 +904,6 @@ def test_metric_labels(metric, expected):
     assert Monitor._metric_label(metric) == expected
 
 
-@pytest.mark.pruned
 def test_available_metrics(sample_dataframe):
     instance = Monitor(
         cpu=True,
@@ -965,7 +924,6 @@ def test_available_metrics(sample_dataframe):
     ]
 
 
-@pytest.mark.pruned
 def test_span_intervals(sample_dataframe):
     sample_dataframe = sample_dataframe.copy()
     sample_dataframe["elapsed"] = sample_dataframe["t"] - sample_dataframe["t"].min()
@@ -981,7 +939,6 @@ def test_span_intervals(sample_dataframe):
     assert stage == "main.work"
 
 
-@pytest.mark.pruned
 def test_plot_with_ema_smoothing(
     sample_dataframe,
 ):
@@ -1033,7 +990,6 @@ def test_plot_with_rolling_smoothing(
     plt.close(figure)
 
 
-@pytest.mark.pruned
 def test_plot_timeline_contains_span_bar(
     sample_dataframe,
 ):
@@ -1089,7 +1045,6 @@ def test_plot_saves_file(
     plt.close(figure)
 
 
-@pytest.mark.pruned
 def test_plot_calls_show(
     sample_dataframe,
     monkeypatch,
@@ -1120,7 +1075,6 @@ def test_plot_calls_show(
     plt.close(figure)
 
 
-@pytest.mark.pruned
 def test_plot_does_not_call_show(
     sample_dataframe,
     monkeypatch,
@@ -1151,7 +1105,6 @@ def test_plot_does_not_call_show(
     plt.close(figure)
 
 
-@pytest.mark.pruned
 def test_plot_empty_dataframe():
     instance = Monitor()
 
@@ -1163,7 +1116,6 @@ def test_plot_empty_dataframe():
     assert result is None
 
 
-@pytest.mark.pruned
 def test_plot_without_samples():
     instance = Monitor()
 
@@ -1188,7 +1140,6 @@ def test_plot_without_samples():
     assert result is None
 
 
-@pytest.mark.pruned
 def test_plot_without_timeline_events():
     instance = Monitor(
         cpu=True,
@@ -1234,7 +1185,6 @@ def test_plot_without_timeline_events():
     plt.close(figure)
 
 
-@pytest.mark.pruned
 def test_plot_missing_required_columns():
     instance = Monitor()
 
@@ -1256,7 +1206,6 @@ def test_plot_missing_required_columns():
         )
 
 
-@pytest.mark.pruned
 def test_plot_missing_stage_column():
     instance = Monitor()
 
@@ -1313,7 +1262,6 @@ def test_plot_rejects_unknown_metric(
         )
 
 
-@pytest.mark.pruned
 def test_plot_removes_duplicate_metrics(
     sample_dataframe,
 ):
@@ -1339,7 +1287,6 @@ def test_plot_removes_duplicate_metrics(
     plt.close(figure)
 
 
-@pytest.mark.pruned
 def test_plot_returns_none_for_nan_metric():
     instance = Monitor(
         cpu=True,
@@ -1374,7 +1321,6 @@ def test_plot_returns_none_for_nan_metric():
     assert result is None
 
 
-@pytest.mark.pruned
 def test_sample_stage_tracks_active_span(
     basic_monitor,
 ):
@@ -1384,7 +1330,6 @@ def test_sample_stage_tracks_active_span(
     assert stage == "main.processing"
 
 
-@pytest.mark.pruned
 def test_sample_stage_returns_root_without_span(
     basic_monitor,
 ):
@@ -1418,7 +1363,6 @@ def test_resolve_physical_gpu_index_rejects_negative_rank():
         resolve_physical_gpu_index(-1)
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     "visible_devices",
     [
@@ -1444,7 +1388,6 @@ def test_resolve_physical_gpu_index_without_visible_devices(
     assert resolve_physical_gpu_index(3) == 3
 
 
-@pytest.mark.pruned
 def test_resolve_physical_gpu_index_uses_visible_device_mapping(
     monkeypatch,
 ):
@@ -1458,7 +1401,6 @@ def test_resolve_physical_gpu_index_uses_visible_device_mapping(
     assert resolve_physical_gpu_index(2) == 7
 
 
-@pytest.mark.pruned
 def test_resolve_physical_gpu_index_ignores_empty_entries(
     monkeypatch,
 ):
@@ -1614,7 +1556,6 @@ def test_monitor_rejects_nonpositive_world_size(
         )
 
 
-@pytest.mark.pruned
 def test_monitor_rejects_rank_equal_to_world_size():
     with pytest.raises(
         ValueError,
@@ -1626,7 +1567,6 @@ def test_monitor_rejects_rank_equal_to_world_size():
         )
 
 
-@pytest.mark.pruned
 def test_monitor_stores_distributed_metadata():
     instance = Monitor(
         rank=2,
@@ -1645,7 +1585,6 @@ def test_monitor_stores_distributed_metadata():
     assert instance.pid > 0
 
 
-@pytest.mark.pruned
 def test_create_event_contains_distributed_metadata():
     instance = Monitor(
         cpu=False,
@@ -1671,7 +1610,6 @@ def test_create_event_contains_distributed_metadata():
     assert event["pid"] == instance.pid
 
 
-@pytest.mark.pruned
 def test_create_event_adds_enabled_metric_placeholders(
     fake_pynvml,
 ):
@@ -1697,7 +1635,6 @@ def test_create_event_adds_enabled_metric_placeholders(
     assert event["vram1"] is None
 
 
-@pytest.mark.pruned
 def test_gpu_initialization_marks_handle_failure_unavailable(
     monkeypatch,
 ):
@@ -1734,7 +1671,6 @@ def test_gpu_initialization_marks_handle_failure_unavailable(
     }
 
 
-@pytest.mark.pruned
 def test_repeated_failed_gpu_query_does_not_log_again(
     fake_pynvml,
     monkeypatch,
@@ -1760,7 +1696,6 @@ def test_repeated_failed_gpu_query_does_not_log_again(
     exception_logger.assert_called_once()
 
 
-@pytest.mark.pruned
 def test_shutdown_gpus_returns_when_not_initialized():
     instance = Monitor(
         cpu=False,
@@ -1773,7 +1708,6 @@ def test_shutdown_gpus_returns_when_not_initialized():
     assert instance._pynvml is None
 
 
-@pytest.mark.pruned
 def test_shutdown_gpus_clears_nvml_state(
     fake_pynvml,
 ):
@@ -1793,7 +1727,6 @@ def test_shutdown_gpus_clears_nvml_state(
     assert instance._gpu_handles == {}
 
 
-@pytest.mark.pruned
 def test_shutdown_gpus_clears_state_after_failure(
     fake_pynvml,
 ):
@@ -1812,7 +1745,6 @@ def test_shutdown_gpus_clears_state_after_failure(
     assert instance._gpu_handles == {}
 
 
-@pytest.mark.pruned
 def test_remove_empty_stack_preserves_nonempty_stack(
     basic_monitor,
 ):
@@ -1826,7 +1758,6 @@ def test_remove_empty_stack_preserves_nonempty_stack(
     assert thread_id in (basic_monitor._thread_stacks)
 
 
-@pytest.mark.pruned
 def test_span_recovers_from_modified_stack(
     basic_monitor,
 ):
@@ -1881,7 +1812,6 @@ def test_current_sample_stage_combines_unique_active_stages(
     assert basic_monitor._current_sample_stage() == "main.current | main.other"
 
 
-@pytest.mark.pruned
 def test_current_sample_stage_excludes_sampler_thread(
     basic_monitor,
 ):
@@ -1903,7 +1833,6 @@ def test_current_sample_stage_excludes_sampler_thread(
     basic_monitor._thread = None
 
 
-@pytest.mark.pruned
 def test_sampler_survives_collection_failure(
     basic_monitor,
     monkeypatch,
@@ -1937,7 +1866,6 @@ def test_sampler_survives_collection_failure(
     assert calls >= 2
 
 
-@pytest.mark.pruned
 def test_sampler_uses_zero_wait_when_collection_exceeds_interval(
     basic_monitor,
     monkeypatch,
@@ -1985,7 +1913,6 @@ def test_sampler_uses_zero_wait_when_collection_exceeds_interval(
     ]
 
 
-@pytest.mark.pruned
 def test_stop_warns_when_thread_remains_alive(
     basic_monitor,
     monkeypatch,
@@ -2009,7 +1936,6 @@ def test_stop_warns_when_thread_remains_alive(
     assert basic_monitor._thread is fake_thread
 
 
-@pytest.mark.pruned
 def test_close_stops_and_shuts_down(
     basic_monitor,
     monkeypatch,
@@ -2034,7 +1960,6 @@ def test_close_stops_and_shuts_down(
     shutdown.assert_called_once_with()
 
 
-@pytest.mark.pruned
 def test_context_manager_returns_same_monitor():
     instance = Monitor(
         interval=0.01,
@@ -2046,7 +1971,6 @@ def test_context_manager_returns_same_monitor():
     assert instance.running is False
 
 
-@pytest.mark.pruned
 def test_kalman_filter_zero_denominator():
     result = Monitor._kalman_filter(
         [
@@ -2060,7 +1984,6 @@ def test_kalman_filter_zero_denominator():
     assert np.isfinite(result).all()
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     "alpha",
     [
@@ -2088,7 +2011,6 @@ def test_invalid_ema_alpha_additional_cases(
         )
 
 
-@pytest.mark.pruned
 def test_smoothing_method_is_case_insensitive():
     series = pd.Series(
         [
@@ -2110,7 +2032,6 @@ def test_smoothing_method_is_case_insensitive():
     )
 
 
-@pytest.mark.pruned
 def test_plot_metric_without_smoothing():
     axis = Mock()
     values = pd.Series(
@@ -2215,7 +2136,6 @@ def test_plot_uses_internal_dataframe(
     plt.close(figure)
 
 
-@pytest.mark.pruned
 def test_plot_filters_selected_metric_with_only_nan_values(
     sample_dataframe,
 ):
@@ -2245,7 +2165,6 @@ def test_plot_filters_selected_metric_with_only_nan_values(
     plt.close(figure)
 
 
-@pytest.mark.pruned
 def test_plot_save_path_without_directory(
     sample_dataframe,
     monkeypatch,
@@ -2275,7 +2194,6 @@ def test_plot_save_path_without_directory(
     plt.close(figure)
 
 
-@pytest.mark.pruned
 def test_build_distributed_monitor_without_cuda(
     monkeypatch,
 ):
@@ -2316,7 +2234,6 @@ def test_build_distributed_monitor_without_cuda(
     )
 
 
-@pytest.mark.pruned
 @pytest.mark.parametrize(
     "error",
     [
@@ -2356,7 +2273,6 @@ def test_build_distributed_monitor_recovers_from_gpu_resolution_error(
     assert constructor.call_args.kwargs["gpus"] == []
 
 
-@pytest.mark.pruned
 def test_build_distributed_monitor_gpu_disabled_does_not_query_cuda(
     monkeypatch,
 ):
@@ -2454,7 +2370,6 @@ def test_export_results_writes_csv_and_plot(
     close.assert_called_once_with(figure)
 
 
-@pytest.mark.pruned
 def test_export_results_does_not_close_none_figure(
     tmp_path,
     monkeypatch,
@@ -2530,7 +2445,6 @@ def test_combine_rank_results_rejects_nonpositive_world_size(
         )
 
 
-@pytest.mark.pruned
 def test_combine_rank_results_returns_none_without_files(
     tmp_path,
 ):
@@ -2543,7 +2457,6 @@ def test_combine_rank_results_returns_none_without_files(
     )
 
 
-@pytest.mark.pruned
 def test_combine_rank_results_combines_and_sorts_files(
     tmp_path,
 ):
@@ -2682,7 +2595,6 @@ def make_context_monitor():
     return resource_monitor
 
 
-@pytest.mark.pruned
 def test_distributed_monitoring_handles_export_failure(
     tmp_path,
     monkeypatch,
@@ -2720,7 +2632,6 @@ def test_distributed_monitoring_handles_export_failure(
     )
 
 
-@pytest.mark.pruned
 def test_distributed_monitoring_nonroot_does_not_combine(
     tmp_path,
     monkeypatch,
@@ -2764,7 +2675,6 @@ def test_distributed_monitoring_nonroot_does_not_combine(
     module.combine_rank_results.assert_not_called()
 
 
-@pytest.mark.pruned
 def test_distributed_monitoring_combine_disabled(
     tmp_path,
     monkeypatch,
@@ -2803,7 +2713,6 @@ def test_distributed_monitoring_combine_disabled(
     module.combine_rank_results.assert_not_called()
 
 
-@pytest.mark.pruned
 def test_distributed_monitoring_forwards_monitor_options(
     tmp_path,
     monkeypatch,
@@ -2890,7 +2799,6 @@ class TestAdditionalGPUResolutionBranches:
         pynvml.nvmlInit.assert_called_once_with()
         pynvml.nvmlShutdown.assert_called_once_with()
 
-    @pytest.mark.pruned
     def test_resolve_gpu_uuid_matches_string_uuid(
         self,
         monkeypatch,
@@ -2954,7 +2862,6 @@ class TestAdditionalGPUResolutionBranches:
 
         pynvml.nvmlShutdown.assert_called_once_with()
 
-    @pytest.mark.pruned
     def test_resolve_gpu_uuid_wraps_nvml_initialization_error(
         self,
         monkeypatch,
@@ -2984,7 +2891,6 @@ class TestAdditionalGPUResolutionBranches:
             RuntimeError,
         )
 
-    @pytest.mark.pruned
     def test_resolve_gpu_uuid_wraps_lookup_error_and_shuts_down(
         self,
         monkeypatch,
@@ -3013,7 +2919,6 @@ class TestAdditionalGPUResolutionBranches:
 
 
 class TestAdditionalGPUCollectionBranches:
-    @pytest.mark.pruned
     def test_gpu_without_nvml_returns_nan(
         self,
     ):
@@ -3028,7 +2933,6 @@ class TestAdditionalGPUCollectionBranches:
         assert np.isnan(gpu)
         assert np.isnan(vram)
 
-    @pytest.mark.pruned
     def test_gpu_without_cached_handle_returns_nan(
         self,
         fake_pynvml,
@@ -3045,7 +2949,6 @@ class TestAdditionalGPUCollectionBranches:
         assert np.isnan(gpu)
         assert np.isnan(vram)
 
-    @pytest.mark.pruned
     def test_collect_sample_calls_each_enabled_metric_once(
         self,
         fake_pynvml,
@@ -3113,7 +3016,6 @@ class TestAdditionalGPUCollectionBranches:
 
 
 class TestAdditionalEventAndStackBranches:
-    @pytest.mark.pruned
     def test_create_event_uses_current_time(
         self,
         basic_monitor,
@@ -3134,7 +3036,6 @@ class TestAdditionalEventAndStackBranches:
 
         assert event["t"] == pytest.approx(123.5)
 
-    @pytest.mark.pruned
     def test_append_event_preserves_object(
         self,
         basic_monitor,
@@ -3150,7 +3051,6 @@ class TestAdditionalEventAndStackBranches:
         ]
         assert basic_monitor._data[0] is event
 
-    @pytest.mark.pruned
     def test_remove_empty_stack_removes_current_thread_entry(
         self,
         basic_monitor,
@@ -3164,7 +3064,6 @@ class TestAdditionalEventAndStackBranches:
 
         assert thread_id not in basic_monitor._thread_stacks
 
-    @pytest.mark.pruned
     def test_span_strips_surrounding_whitespace(
         self,
         basic_monitor,
@@ -3179,7 +3078,6 @@ class TestAdditionalEventAndStackBranches:
             "main.work",
         ]
 
-    @pytest.mark.pruned
     def test_checkpoint_strips_surrounding_whitespace(
         self,
         basic_monitor,
@@ -3216,7 +3114,6 @@ class TestAdditionalEventAndStackBranches:
 
 
 class TestAdditionalSamplerBranches:
-    @pytest.mark.pruned
     def test_sampler_primes_cpu_measurement(
         self,
         basic_monitor,
@@ -3266,7 +3163,6 @@ class TestAdditionalSamplerBranches:
 
         cpu_percent.assert_not_called()
 
-    @pytest.mark.pruned
     def test_sampler_uses_remaining_interval_as_wait_time(
         self,
         basic_monitor,
@@ -3313,7 +3209,6 @@ class TestAdditionalSamplerBranches:
             pytest.approx(0.006),
         ]
 
-    @pytest.mark.pruned
     def test_stop_clears_finished_thread_reference(
         self,
         basic_monitor,
@@ -3331,7 +3226,6 @@ class TestAdditionalSamplerBranches:
         )
         assert basic_monitor._thread is None
 
-    @pytest.mark.pruned
     def test_running_false_for_dead_thread(
         self,
         basic_monitor,
@@ -3381,7 +3275,6 @@ class TestAdditionalSmoothingBranches:
                 alpha=alpha,
             )
 
-    @pytest.mark.pruned
     def test_ema_accepts_alpha_one(
         self,
     ):
@@ -3404,7 +3297,6 @@ class TestAdditionalSmoothingBranches:
             series,
         )
 
-    @pytest.mark.pruned
     def test_rolling_converts_string_window_to_integer(
         self,
     ):
@@ -3425,7 +3317,6 @@ class TestAdditionalSmoothingBranches:
         assert len(result) == 3
         assert result.notna().all()
 
-    @pytest.mark.pruned
     def test_kalman_preserves_values_before_first_valid_observation_as_nan(
         self,
     ):
@@ -3443,7 +3334,6 @@ class TestAdditionalSmoothingBranches:
         assert result[2] == pytest.approx(3.0)
         assert np.isfinite(result[3])
 
-    @pytest.mark.pruned
     def test_kalman_smoothing_forwards_variances(
         self,
         monkeypatch,
@@ -3497,7 +3387,6 @@ class TestAdditionalSmoothingBranches:
 
 
 class TestAdditionalPlotBranches:
-    @pytest.mark.pruned
     def test_plot_metric_with_smoothing_plots_raw_and_smoothed(
         self,
         monkeypatch,
@@ -3572,7 +3461,6 @@ class TestAdditionalPlotBranches:
 
         assert instance._available_metrics(samples) == []
 
-    @pytest.mark.pruned
     def test_span_intervals_supports_multiple_completed_spans(
         self,
     ):
@@ -3618,7 +3506,6 @@ class TestAdditionalPlotBranches:
             ),
         ]
 
-    @pytest.mark.pruned
     def test_plot_preserves_input_dataframe(
         self,
         sample_dataframe,
@@ -3648,7 +3535,6 @@ class TestAdditionalPlotBranches:
 
         plt.close(figure)
 
-    @pytest.mark.pruned
     def test_plot_requested_metric_present_but_all_nan_returns_none(
         self,
         sample_dataframe,
@@ -3672,7 +3558,6 @@ class TestAdditionalPlotBranches:
 
 
 class TestAdditionalFactoryBranches:
-    @pytest.mark.pruned
     def test_build_distributed_monitor_resolves_physical_gpu(
         self,
         monkeypatch,
@@ -3757,7 +3642,6 @@ class TestAdditionalFactoryBranches:
 
 
 class TestAdditionalExportAndCombineBranches:
-    @pytest.mark.pruned
     def test_export_results_creates_nested_output_directory(
         self,
         tmp_path,
@@ -3788,7 +3672,6 @@ class TestAdditionalExportAndCombineBranches:
         assert plot_path == (output_dir / "resource_monitoring_rank_0004.png")
         assert csv_path.exists()
 
-    @pytest.mark.pruned
     def test_combine_rank_results_sorts_by_time_then_rank(
         self,
         tmp_path,
@@ -3836,7 +3719,6 @@ class TestAdditionalExportAndCombineBranches:
             "later",
         ]
 
-    @pytest.mark.pruned
     def test_combine_rank_results_sorts_by_rank_when_time_is_absent(
         self,
         tmp_path,
@@ -3878,7 +3760,6 @@ class TestAdditionalExportAndCombineBranches:
 
 
 class TestAdditionalDistributedMonitoringBranches:
-    @pytest.mark.pruned
     def test_successful_context_records_complete_lifecycle(
         self,
         tmp_path,
@@ -3939,7 +3820,6 @@ class TestAdditionalDistributedMonitoringBranches:
             distributed.world_size,
         )
 
-    @pytest.mark.pruned
     def test_interrupted_context_records_interruption_and_reraises(
         self,
         tmp_path,

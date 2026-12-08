@@ -23,7 +23,6 @@ def as_dataarray(obj) -> xr.DataArray:
 
 
 def max_abs_diff(a: xr.DataArray, b: xr.DataArray) -> float:
-    """Largest absolute difference between a and b, with b aligned to a's dims."""
     av = np.asarray(a.values, dtype=np.float64)
     bv = np.asarray(b.transpose(*a.dims).values, dtype=np.float64)
     return float(np.max(np.abs(av - bv)))
@@ -111,7 +110,6 @@ def run_trend(prep_ds: xr.Dataset) -> None:
     trend.fit(prep_ds)
     data = prep_ds["data"]
 
-    # 1. Round trip over all lead times, first init time
     sample = data.isel(time=[0])
     fwd = as_dataarray(trend.transform(sample))
     inv = as_dataarray(trend.inverse_transform(fwd))
@@ -121,7 +119,6 @@ def run_trend(prep_ds: xr.Dataset) -> None:
     )
     print(f"  Round-trip error, all lead times: {err_all.max():.3e}")
 
-    # 2. Round trip at the last lead time, element-wise error map
     lt = data.sizes["lead_time"]
     last = data.isel(time=[0], lead_time=[lt - 1])
     fwd_last = as_dataarray(trend.transform(last))
@@ -132,7 +129,6 @@ def run_trend(prep_ds: xr.Dataset) -> None:
     )
     print(f"  Round-trip error at lead {lt - 1}: {err_last.max():.3e}")
 
-    # 3. Predicted error from the offset alone: slope * (t_target - t_init)
     target = trend._get_inverse_target_time(last)
     t_init = trend._time_to_numeric(last["time"], origin=trend.time_origin).values
     t_target = trend._time_to_numeric(target, origin=trend.time_origin).values
@@ -147,7 +143,6 @@ def run_trend(prep_ds: xr.Dataset) -> None:
     )
     print(f"  Predicted error, max|slope * (t_target - t_init)|: {diff_vals.max():.3e}")
 
-    # 4. Compare at the element where the round-trip error peaks
     idx = np.unravel_index(np.argmax(err_last), err_last.shape)
     print(
         f"  At peak element {idx}: round-trip {err_last[idx]:.3e}, "

@@ -687,11 +687,12 @@ class FrobeniusNorm(LossABC):
         AssertionError
             If prediction and target shapes do not match after generator samples are
             resolved.
-        
+
         ValueError
             If the number of observational samples is less than 2, which is insufficient for
             covariance calculation.
         """
+
         if self.generative_context.generator:
             _check_generator_structure(data, target)
             data = data.mean(0)
@@ -705,7 +706,7 @@ class FrobeniusNorm(LossABC):
         y_hat = torch.flatten(
             data, start_dim=-self.num_output_dimensions + 1, end_dim=-1
         )
-        
+
         n_obs = y.shape[0] if self.covariance_dim.lower() == "spatial" else y.shape[0] * y.shape[-1]
         if n_obs < 2:
             raise ValueError("Covariance-based loss needs at least 2 observations.")
@@ -820,7 +821,7 @@ def _check_generator_structure(data: torch.Tensor, target: torch.Tensor):
     ValueError
         If the prediction shape is incompatible with the target shape.
     """
-    valid  = data.shape[1:] == (1,) * (data.dim() - target.dim() - 1) + target.shape
+    valid = data.shape[1:] == (1,) * (data.dim() - target.dim() - 1) + target.shape
     if valid:
         return True
     else:

@@ -26,7 +26,7 @@ from S2D4P.generic.runtime import RuntimeContext
 from S2D4P.train.train_configs import TrainConfig, prepare_config
 from integrationtestslib import LoggingUtils
 
-# Import architecture modules
+
 from S2D4P.architectures.mlp import cvae as _mlp_cvae  # noqa: F401
 from S2D4P.architectures.mlp import (
     deterministic as _mlp_deterministic,  # noqa: F401
@@ -35,11 +35,9 @@ from S2D4P.architectures.unet import cvae as _unet_cvae  # noqa: F401
 from S2D4P.architectures.unet import (
     deterministic as _unet_deterministic,  # noqa: F401
 )
-from S2D4P.configs import required_sample_dimensions
 from S2D4P.generic import registry_imports  # noqa: F401
-from S2D4P.generic.distributed import Distributed
 
-# Import loss modules
+
 from S2D4P.loss import kld as _loss_kld  # noqa: F401
 from S2D4P.loss import loss as _loss_pipeline  # noqa: F401
 from S2D4P.loss import utils_loss as _loss_utils  # noqa: F401
@@ -84,8 +82,7 @@ OBSERVATION_GLOBAL_DIMS = [TIME_DIM, LAT_DIM, LON_DIM]
 
 VALID_FREQUENCIES = {"month", "day", "year"}
 
-# Maps preprocessing source names used by the test cases to the keys used in
-# the base training config (integration_suite_train_config.yaml).
+
 SOURCE_CONFIG_KEYS = {
     "model": "forecast",
     "observation": "reference",
@@ -128,7 +125,6 @@ def preprocessing_step(
     frequency: str | None = None,
     **kwargs: Any,
 ) -> dict[str, Any]:
-    """Create one preprocessing configuration entry."""
     args: dict[str, Any] = {}
     if dims is not None:
         args["dims"] = deepcopy(dims)
@@ -142,8 +138,6 @@ def preprocessing_step(
 
 
 class PreprocessingScenarios:
-    """All preprocessing test scenarios."""
-
     MODEL_ANOMALIES = {
         "name": "model_anomalies",
         "description": ("Fit and apply anomalies to model data over time."),
@@ -615,7 +609,6 @@ class PreprocessingScenarios:
 
     @classmethod
     def individual(cls) -> list[dict[str, Any]]:
-        """Return individual preprocessing cases."""
         cases: list[dict[str, Any]] = []
         if RUN_MODEL_CASES:
             cases.extend(
@@ -639,7 +632,6 @@ class PreprocessingScenarios:
 
     @classmethod
     def dimensions(cls) -> list[dict[str, Any]]:
-        """Return dimension-specific cases."""
         cases: list[dict[str, Any]] = []
         if RUN_MODEL_CASES:
             cases.extend(
@@ -663,7 +655,6 @@ class PreprocessingScenarios:
 
     @classmethod
     def frequencies(cls) -> list[dict[str, Any]]:
-        """Return frequency-specific cases."""
         cases: list[dict[str, Any]] = []
         if RUN_MODEL_CASES:
             cases.extend(
@@ -691,7 +682,6 @@ class PreprocessingScenarios:
 
     @classmethod
     def stacked(cls) -> list[dict[str, Any]]:
-        """Return stacked preprocessing cases."""
         cases: list[dict[str, Any]] = []
         if RUN_MODEL_CASES:
             cases.extend(
@@ -714,7 +704,6 @@ class PreprocessingScenarios:
 
     @classmethod
     def combined_sources(cls) -> list[dict[str, Any]]:
-        """Return combined model and observation cases."""
         return [
             cls.MODEL_OBSERVATION_ANOMALIES,
             cls.MODEL_OBSERVATION_STANDARDIZERS,
@@ -723,7 +712,6 @@ class PreprocessingScenarios:
 
 
 def clean_name(value: Any) -> str:
-    """Convert a value into a filesystem-safe name."""
     value = str(value).replace("None", "none")
     value = re.sub(r"[^A-Za-z0-9_.-]+", "_", value)
     value = re.sub(r"_+", "_", value)
@@ -731,12 +719,10 @@ def clean_name(value: Any) -> str:
 
 
 def serialize_json(value: Any) -> str:
-    """Serialize a value as JSON."""
     return json.dumps(value, sort_keys=True, default=str)
 
 
 def case_paths(case_name: str) -> dict[str, Path]:
-    """Return paths for one case."""
     case_dir = CASES_DIR / clean_name(case_name)
     return {
         "case_dir": case_dir,
@@ -748,13 +734,11 @@ def case_paths(case_name: str) -> dict[str, Path]:
 
 
 def prepare_output_directories() -> None:
-    """Create output directories."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     CASES_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def init_csv() -> None:
-    """Initialize the CSV results file."""
     prepare_output_directories()
     with RESULTS_CSV.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(
@@ -771,7 +755,6 @@ def log_result(
     error: str,
     joblib_paths: list[Path],
 ) -> None:
-    """Append one result to the CSV file."""
     params = task["params"]
     row = {
         "timestamp": datetime.now().isoformat(),
@@ -799,7 +782,6 @@ def log_result(
 
 
 def normalize_nullable_fields(cfg: dict[str, Any]) -> dict[str, Any]:
-    """Remove nullable fields."""
     loader_cfg = cfg.setdefault("train_loader", {})
     dataset_cfg = loader_cfg.setdefault("dataset", {})
     if loader_cfg.get("time_features") is None:
@@ -810,7 +792,6 @@ def normalize_nullable_fields(cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def validate_generated_config(cfg: dict[str, Any]) -> dict[str, Any]:
-    """Validate configuration structure."""
     train_loader_cfg = cfg.get("train_loader")
 
     dataset_cfg = train_loader_cfg.get("dataset")
@@ -819,7 +800,6 @@ def validate_generated_config(cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def base_config() -> dict[str, Any]:
-    """Load and normalize base configuration."""
     if not BASE_TRAIN_CONFIG.exists():
         raise FileNotFoundError(f"Base config not found: {BASE_TRAIN_CONFIG}")
     cfg = prepare_config(BASE_TRAIN_CONFIG)
@@ -843,7 +823,6 @@ def base_config() -> dict[str, Any]:
 
 
 def get_source_config(dataset_cfg: dict[str, Any], source_name: str) -> dict[str, Any]:
-    """Get data-source configuration."""
     if source_name not in SOURCE_CONFIG_KEYS:
         raise ValueError(f"Unsupported source: {source_name!r}")
     source_key = SOURCE_CONFIG_KEYS[source_name]
@@ -853,7 +832,6 @@ def get_source_config(dataset_cfg: dict[str, Any], source_name: str) -> dict[str
 
 
 def remove_existing_preprocessing(dataset_cfg: dict[str, Any]) -> None:
-    """Remove inherited preprocessing."""
     for source_name in SOURCE_CONFIG_KEYS.values():
         source_cfg = dataset_cfg.get(source_name)
         if isinstance(source_cfg, dict):
@@ -866,7 +844,6 @@ def set_source_preprocessing(
     source_name: str,
     preprocessing_steps: list[dict[str, Any]],
 ) -> None:
-    """Set preprocessing for one source."""
     source_cfg = get_source_config(dataset_cfg, source_name)
     source_cfg["preprocessing_pipeline"] = {
         "preprocessors_list": deepcopy(preprocessing_steps)
@@ -876,7 +853,6 @@ def set_source_preprocessing(
 def apply_preprocessing_case(
     cfg: dict[str, Any], params: dict[str, Any]
 ) -> dict[str, Any]:
-    """Apply preprocessing scenario to config."""
     cfg = deepcopy(cfg)
     train_loader_cfg = cfg["train_loader"]
     dataset_cfg = train_loader_cfg["dataset"]
@@ -926,7 +902,6 @@ def apply_preprocessing_case(
 
 
 def validate_preprocessing_written(cfg: dict[str, Any], params: dict[str, Any]) -> None:
-    """Validate preprocessing in config."""
     dataset_cfg = cfg["train_loader"]["dataset"]
     expected_pipelines = params["pipelines"]
     for source_name, expected_steps in expected_pipelines.items():
@@ -946,7 +921,6 @@ def validate_preprocessing_written(cfg: dict[str, Any], params: dict[str, Any]) 
 
 
 def write_yaml(cfg: dict[str, Any], output_path: Path) -> Path:
-    """Write config to YAML."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as file:
         yaml.safe_dump(deepcopy(cfg), file, sort_keys=False)
@@ -954,7 +928,6 @@ def write_yaml(cfg: dict[str, Any], output_path: Path) -> Path:
 
 
 def call_with_supported_arguments(function: Callable[..., Any], **kwargs: Any) -> Any:
-    """Call function with only supported arguments."""
     signature = inspect.signature(function)
     supported = {
         name: value for name, value in kwargs.items() if name in signature.parameters
@@ -963,7 +936,6 @@ def call_with_supported_arguments(function: Callable[..., Any], **kwargs: Any) -
 
 
 def load_train_config(config_path: Path) -> TrainConfig:
-    """Load config into TrainConfig."""
     data = prepare_config(config_path)
     if data is None:
         raise ValueError(f"Config is empty: {config_path}")
@@ -975,7 +947,6 @@ def load_train_config(config_path: Path) -> TrainConfig:
 
 
 def setup_loader(config: TrainConfig, config_path: Path) -> Any:
-    """Build training loader."""
     RuntimeContext.GLOBAL_EXP_DIR = str(config_path.resolve().parent)
     distributed = Distributed.get_instance()
     call_with_supported_arguments(
@@ -990,8 +961,6 @@ def setup_loader(config: TrainConfig, config_path: Path) -> Any:
 
 
 class LimitedLoader:
-    """Limit iteration to max batches."""
-
     def __init__(self, loader: Any, max_batches: int | None) -> None:
         self._loader = loader
         self._max_batches = max_batches
@@ -1011,7 +980,6 @@ class LimitedLoader:
 
 
 def find_joblib_files(case_dir: Path) -> list:
-    """Find joblib files under case directory."""
     return sorted(
         path.resolve()
         for path in case_dir.rglob("*.joblib")
@@ -1020,7 +988,6 @@ def find_joblib_files(case_dir: Path) -> list:
 
 
 def classify_joblib_source(path: Path) -> str | None:
-    """Classify joblib by filename."""
     name = path.name.lower()
     if "observation" in name or "obs" in name or "reference" in name:
         return "observation"
@@ -1032,7 +999,6 @@ def classify_joblib_source(path: Path) -> str | None:
 
 
 def find_source_joblib(case_dir: Path, *, source_name: str) -> Path | None:
-    """Find joblib for one source."""
     joblib_files = find_joblib_files(case_dir)
     source_matches = [
         path for path in joblib_files if classify_joblib_source(path) == source_name
@@ -1047,7 +1013,6 @@ def find_source_joblib(case_dir: Path, *, source_name: str) -> Path | None:
 
 
 def copy_joblib(joblib_path: Path, *, output_dir: Path) -> Path:
-    """Copy joblib to output directory."""
     output_dir.mkdir(parents=True, exist_ok=True)
     destination = output_dir / joblib_path.name
     if joblib_path.resolve() != destination.resolve():
@@ -1056,7 +1021,6 @@ def copy_joblib(joblib_path: Path, *, output_dir: Path) -> Path:
 
 
 def get_named_preprocessors(pipeline: Any, preprocessor_name: str) -> list:
-    """Get fitted preprocessors by name."""
     if hasattr(pipeline, "get_preprocessors"):
         result = pipeline.get_preprocessors(preprocessor_name)
         if result is None:
@@ -1106,7 +1070,6 @@ def get_named_preprocessors(pipeline: Any, preprocessor_name: str) -> list:
 def find_statistic_attribute(
     preprocessor: Any, candidates: tuple[str, ...]
 ) -> tuple[str, Any] | None:
-    """Find fitted statistic."""
     for attribute_name in candidates:
         if hasattr(preprocessor, attribute_name):
             value = getattr(preprocessor, attribute_name)
@@ -1116,7 +1079,6 @@ def find_statistic_attribute(
 
 
 def get_array_summary(array: Any) -> dict[str, Any]:
-    """Summarize array shape/dims/coords."""
     result: dict[str, Any] = {}
 
     if isinstance(array, xr.DataArray):
@@ -1154,7 +1116,6 @@ def inspect_fitted_pipeline(
     configured_steps: list[dict[str, Any]],
     output_dir: Path,
 ) -> dict[str, Any]:
-    """Inspect fitted pipeline and save report."""
     source_dir = output_dir / source_name
     source_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1217,7 +1178,6 @@ def inspect_fitted_pipeline(
 
             print(f"  {source_name}.{preprocessor_key}.{attribute_name}: {summary}")
 
-    # Save report
     report_path = source_dir / "fitted_pipeline_report.json"
     with report_path.open("w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, default=str)
@@ -1226,7 +1186,6 @@ def inspect_fitted_pipeline(
 
 
 def read_yaml(config_path: Path) -> dict[str, Any]:
-    """Read YAML config."""
     with config_path.open("r", encoding="utf-8") as file:
         data = yaml.safe_load(file)
     if not isinstance(data, dict):
@@ -1235,7 +1194,6 @@ def read_yaml(config_path: Path) -> dict[str, Any]:
 
 
 def run_preprocessing_case(config_path: Path, params: dict[str, Any]) -> dict[str, Any]:
-    """Run preprocessing case."""
     generated_config = read_yaml(config_path)
     config = load_train_config(config_path)
     loader = setup_loader(config, config_path)
@@ -1279,7 +1237,6 @@ def run_preprocessing_case(config_path: Path, params: dict[str, Any]) -> dict[st
 def add_task(
     tasks: list[dict[str, Any]], *, suite: str, params: dict[str, Any]
 ) -> None:
-    """Add task."""
     task_params = deepcopy(params)
     tasks.append(
         {
@@ -1295,7 +1252,6 @@ def add_task(
 
 
 def build_test_suite() -> list[dict[str, Any]]:
-    """Build test suite."""
     tasks: list[dict[str, Any]] = []
     if RUN_INDIVIDUAL_CASES:
         for case in PreprocessingScenarios.individual():
@@ -1316,7 +1272,6 @@ def build_test_suite() -> list[dict[str, Any]]:
 
 
 def get_step_arguments(configured_step: dict[str, Any]) -> dict[str, Any]:
-    """Get preprocessor args."""
     args = configured_step.get("args", {})
     if not isinstance(args, dict):
         raise ValueError("Args must be mapping")
@@ -1324,7 +1279,6 @@ def get_step_arguments(configured_step: dict[str, Any]) -> dict[str, Any]:
 
 
 def validate_tasks(tasks: list[dict[str, Any]]) -> None:
-    """Validate tasks."""
     required_fields = {"suite", "case_name", "params", "cfg_builder", "runner"}
     names: set[str] = set()
     for task_index, task in enumerate(tasks):
@@ -1367,7 +1321,6 @@ def validate_tasks(tasks: list[dict[str, Any]]) -> None:
 
 
 def run_task(task: dict[str, Any]) -> tuple[bool, str]:
-    """Run task."""
     paths = case_paths(task["case_name"])
     case_dir = paths["case_dir"]
     if case_dir.exists():
@@ -1419,7 +1372,6 @@ def run_task(task: dict[str, Any]) -> tuple[bool, str]:
 def write_summary(
     tasks: list[dict[str, Any]], passed_count: int, failed_count: int
 ) -> None:
-    """Write summary."""
     suite_counts: dict[str, int] = {}
     for task in tasks:
         suite = task["suite"]
@@ -1437,7 +1389,6 @@ def write_summary(
 
 
 def main() -> None:
-    """Main entry point."""
     prepare_output_directories()
     LoggingUtils.cleanup_handlers()
     init_csv()
