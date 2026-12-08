@@ -295,7 +295,7 @@ class LegacyInitialization:
             str,
         )
         assert isinstance(
-            pipeline.lead_time_time,
+            pipeline.lead_time_dim,
             str,
         )
         assert isinstance(

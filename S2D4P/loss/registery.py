@@ -2,7 +2,6 @@ import dacite
 import dataclasses
 import inspect
 
-
 class Registery:
     """
     Registry for named classes.

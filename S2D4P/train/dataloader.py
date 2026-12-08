@@ -49,7 +49,6 @@ class BatchData(BatchDataABC):
     metadata: list[dict] | None = None
     return_spatial_mask: bool = False
     share_spatial_mask: bool = True
-
     input_mask: torch.Tensor | None = dataclasses.field(
         init=False,
         default=None,

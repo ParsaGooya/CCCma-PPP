@@ -259,7 +259,7 @@ class LosspipelineConfig:
                     "The saved .pt mask must contain a torch.Tensor, "
                     f"got {type(mask).__name__}."
                 )
-
+            
             return mask.float()
 
         if mask_path.suffix == ".nc":

@@ -50,7 +50,6 @@ class BetaAnnealing:
         self.built = False
         if self.beta_min < 0:
             raise ValueError(f"beta_min must be non-negative, got {self.beta_min}.")
-
         if self.beta < self.beta_min:
             raise ValueError("beta must be >= beta_min.")
 
