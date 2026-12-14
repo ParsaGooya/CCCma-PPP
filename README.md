@@ -48,7 +48,7 @@ Developed by Parsa Gooya at the Canadian Centre for Climate Modelling and Analys
 Contact: parsa.gooya@ec.gc.ca
 
 Quality Assurance (QA), integration testing and selective manual module verification was undertaken by Nehan Arora.
-This work was done in collaboration with Reinel Sospedra-Alfonso (reinel.sospedra-alfonso@ec.gc.ca) at Climate Modelling Research Division (CMRD), Environment and Climate Change Canada (ECCC).
+This work was done in collaboration with Reinel Sospedra-Alfonso (reinel.sospedra-alfonso@ec.gc.ca) from the Climate Modelling Research Division (CMRD), Environment and Climate Change Canada (ECCC).
 
 All rights reserved. This software and associated materials may not be used, copied, modified, distributed, or shared without prior written permission from the authors.
 
