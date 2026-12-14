@@ -1,75 +1,639 @@
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/architectures/architecture_abc.py:docstring of S2D4P.architectures.architecture_abc.ArchABC.generative_modeling:1: WARNING: duplicate object description of S2D4P.architectures.architecture_abc.ArchABC.generative_modeling, other instance in api/S2D4P.architectures, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/architectures/architecture_abc.py:docstring of S2D4P.architectures.architecture_abc.ArchConfigABC.EXPECTS_MASK:1: WARNING: duplicate object description of S2D4P.architectures.architecture_abc.ArchConfigABC.EXPECTS_MASK, other instance in api/S2D4P.architectures, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/architectures/architecture_abc.py:docstring of S2D4P.architectures.architecture_abc.ArchConfigABC.GENERATOR:1: WARNING: duplicate object description of S2D4P.architectures.architecture_abc.ArchConfigABC.GENERATOR, other instance in api/S2D4P.architectures, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/architectures/architecture_abc.py:docstring of S2D4P.architectures.architecture_abc.ArchConfigABC.activation:1: WARNING: duplicate object description of S2D4P.architectures.architecture_abc.ArchConfigABC.activation, other instance in api/S2D4P.architectures, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/architectures/architecture_abc.py:docstring of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.condemb_to_decoder:1: WARNING: duplicate object description of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.condemb_to_decoder, other instance in api/S2D4P.architectures, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/architectures/architecture_abc.py:docstring of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.condition_dependant_latent:1: WARNING: duplicate object description of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.condition_dependant_latent, other instance in api/S2D4P.architectures, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/architectures/architecture_abc.py:docstring of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.condition_embedding_dims:1: WARNING: duplicate object description of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.condition_embedding_dims, other instance in api/S2D4P.architectures, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/architectures/architecture_abc.py:docstring of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.condition_embedding_size:1: WARNING: duplicate object description of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.condition_embedding_size, other instance in api/S2D4P.architectures, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/architectures/architecture_abc.py:docstring of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.latent_size:1: WARNING: duplicate object description of S2D4P.architectures.architecture_abc.cVAEArchConfigABC.latent_size, other instance in api/S2D4P.architectures, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.BatchDataABC.added_features:1: WARNING: duplicate object description of S2D4P.data.dataloader.BatchDataABC.added_features, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.BatchDataABC.input:1: WARNING: duplicate object description of S2D4P.data.dataloader.BatchDataABC.input, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.BatchDataABC.metadata:1: WARNING: duplicate object description of S2D4P.data.dataloader.BatchDataABC.metadata, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.BatchDataABC.target:1: WARNING: duplicate object description of S2D4P.data.dataloader.BatchDataABC.target, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.DataloaderConfigABC.dataset:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.dataset, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.DataloaderConfigABC.pin_memory:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.pin_memory, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.DataloaderConfigABC.prefetch_factor:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.prefetch_factor, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.DataloaderConfigABC.return_spatial_mask:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.return_spatial_mask, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.DataloaderConfigABC.share_spatial_mask:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.share_spatial_mask, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataloader.py:docstring of S2D4P.data.dataloader.DataloaderConfigABC.time_features:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.time_features, other instance in api/S2D4P.data, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/data_configs/data_configs_abc.py:docstring of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.concat_dim:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.concat_dim, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/data_configs/data_configs_abc.py:docstring of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.ensemble_mean:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.ensemble_mean, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/data_configs/data_configs_abc.py:docstring of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.file_type:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.file_type, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/data_configs/data_configs_abc.py:docstring of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.names:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.names, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/data_configs/data_configs_abc.py:docstring of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.paths:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.paths, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/data_configs/data_configs_abc.py:docstring of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.preprocessing_pipeline:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.preprocessing_pipeline, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/data_configs/data_configs_abc.py:docstring of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.realization_list:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.realization_list, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/data_configs/data_configs_abc.py:docstring of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.rename_dict:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.rename_dict, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetABC.config:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.config, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetABC.load:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.load, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetABC.mask:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.mask, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetABC.requested_times:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.requested_times, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetABC.return_metadata:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.return_metadata, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetABC.time_features:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.time_features, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.condition:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.condition, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.condition_method:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.condition_method, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.forecast:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.forecast, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/data/dataset/dataset_abc.py:docstring of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.lead_times:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.lead_times, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/inference/predictors/predictor_abc.py:docstring of S2D4P.inference.predictors.predictor_abc.PredictorABC.num_output_covariance_sampling:1: WARNING: duplicate object description of S2D4P.inference.predictors.predictor_abc.PredictorABC.num_output_covariance_sampling, other instance in api/S2D4P.inference.predictors, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/inference/predictors/predictor_abc.py:docstring of S2D4P.inference.predictors.predictor_abc.PredictorABC.output_dir:1: WARNING: duplicate object description of S2D4P.inference.predictors.predictor_abc.PredictorABC.output_dir, other instance in api/S2D4P.inference.predictors, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/inference/predictors/predictor_abc.py:docstring of S2D4P.inference.predictors.predictor_abc.PredictorABC.output_sampler:1: WARNING: duplicate object description of S2D4P.inference.predictors.predictor_abc.PredictorABC.output_sampler, other instance in api/S2D4P.inference.predictors, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/loss/loss_abc.py:docstring of S2D4P.loss.loss_abc.lossABC.generative_context:1: WARNING: duplicate object description of S2D4P.loss.loss_abc.lossABC.generative_context, other instance in api/S2D4P.loss, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/preprocessing/preprocessing_ABC.py:docstring of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.dims:1: WARNING: duplicate object description of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.dims, other instance in api/S2D4P.preprocessing, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/preprocessing/preprocessing_ABC.py:docstring of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.fitted:1: WARNING: duplicate object description of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.fitted, other instance in api/S2D4P.preprocessing, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/preprocessing/preprocessing_ABC.py:docstring of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.frequency:1: WARNING: duplicate object description of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.frequency, other instance in api/S2D4P.preprocessing, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/S2D4P/preprocessing/preprocessing_ABC.py:docstring of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.large_ensemble:1: WARNING: duplicate object description of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.large_ensemble, other instance in api/S2D4P.preprocessing, use :no-index: for one of them
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/start_here/future_development.rst:3: WARNING: Title underline too short.
+WARNING: autodoc: failed to import 'architecture_abc' from module 'S2D4P.architectures'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/architecture_abc.py", line 6, in <module>
+    from timm.models.layers import trunc_normal_
+ModuleNotFoundError: No module named 'timm'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'normalized_flows' from module 'S2D4P.architectures'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/normalized_flows.py", line 8, in <module>
+    from S2D4P.architectures.architecture_abc import flowABC
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/architecture_abc.py", line 6, in <module>
+    from timm.models.layers import trunc_normal_
+ModuleNotFoundError: No module named 'timm'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'mlp.cvae' from module 'S2D4P.architectures'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/mlp/__init__.py", line 1, in <module>
+    from S2D4P.architectures.mlp.deterministic import AutoencoderConfig, Autoencoder
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/mlp/deterministic.py", line 5, in <module>
+    from S2D4P.architectures.architecture_abc import (
+    ...<3 lines>...
+    )
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/architecture_abc.py", line 6, in <module>
+    from timm.models.layers import trunc_normal_
+ModuleNotFoundError: No module named 'timm'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'mlp.deterministic' from module 'S2D4P.architectures'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/mlp/__init__.py", line 1, in <module>
+    from S2D4P.architectures.mlp.deterministic import AutoencoderConfig, Autoencoder
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/mlp/deterministic.py", line 5, in <module>
+    from S2D4P.architectures.architecture_abc import (
+    ...<3 lines>...
+    )
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/architecture_abc.py", line 6, in <module>
+    from timm.models.layers import trunc_normal_
+ModuleNotFoundError: No module named 'timm'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'mlp' from module 'S2D4P.architectures'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/mlp/__init__.py", line 1, in <module>
+    from S2D4P.architectures.mlp.deterministic import AutoencoderConfig, Autoencoder
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/mlp/deterministic.py", line 5, in <module>
+    from S2D4P.architectures.architecture_abc import (
+    ...<3 lines>...
+    )
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/architecture_abc.py", line 6, in <module>
+    from timm.models.layers import trunc_normal_
+ModuleNotFoundError: No module named 'timm'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'unet.cvae' from module 'S2D4P.architectures'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/unet/__init__.py", line 1, in <module>
+    from S2D4P.architectures.unet.deterministic import (
+    ...<4 lines>...
+    )
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/unet/deterministic.py", line 10, in <module>
+    from S2D4P.core.selectors import deterministicArchSelector
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/selectors.py", line 10, in <module>
+    from S2D4P.core.registery import Registery
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/registery.py", line 3, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'unet.deterministic' from module 'S2D4P.architectures'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/unet/__init__.py", line 1, in <module>
+    from S2D4P.architectures.unet.deterministic import (
+    ...<4 lines>...
+    )
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/unet/deterministic.py", line 10, in <module>
+    from S2D4P.core.selectors import deterministicArchSelector
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/selectors.py", line 10, in <module>
+    from S2D4P.core.registery import Registery
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/registery.py", line 3, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'unet.utils' from module 'S2D4P.architectures'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/unet/__init__.py", line 1, in <module>
+    from S2D4P.architectures.unet.deterministic import (
+    ...<4 lines>...
+    )
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/unet/deterministic.py", line 10, in <module>
+    from S2D4P.core.selectors import deterministicArchSelector
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/selectors.py", line 10, in <module>
+    from S2D4P.core.registery import Registery
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/registery.py", line 3, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'unet' from module 'S2D4P.architectures'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/unet/__init__.py", line 1, in <module>
+    from S2D4P.architectures.unet.deterministic import (
+    ...<4 lines>...
+    )
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/unet/deterministic.py", line 10, in <module>
+    from S2D4P.core.selectors import deterministicArchSelector
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/selectors.py", line 10, in <module>
+    from S2D4P.core.registery import Registery
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/registery.py", line 3, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'registery' from module 'S2D4P.core'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/registery.py", line 3, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'selectors' from module 'S2D4P.core'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/selectors.py", line 10, in <module>
+    from S2D4P.core.registery import Registery
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/registery.py", line 3, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'trainer' from module 'S2D4P.core'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/trainer.py", line 13, in <module>
+    from S2D4P.core.models.cvae import cVAE
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/models/cvae.py", line 6, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'writer' from module 'S2D4P.core'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/writer.py", line 11, in <module>
+    from S2D4P.core.trainer import clear_memory
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/trainer.py", line 13, in <module>
+    from S2D4P.core.models.cvae import cVAE
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/models/cvae.py", line 6, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'cvae' from module 'S2D4P.core.models'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/models/cvae.py", line 6, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'deterministic' from module 'S2D4P.core.models'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/models/deterministic.py", line 4, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.BatchDataABC.added_features, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.BatchDataABC.input, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.BatchDataABC.metadata, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.BatchDataABC.target, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.dataset, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.pin_memory, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.prefetch_factor, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.return_spatial_mask, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.share_spatial_mask, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataloader.DataloaderConfigABC.time_features, other instance in api/S2D4P.data, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.concat_dim, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.ensemble_mean, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.file_type, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.names, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.paths, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.preprocessing_pipeline, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.realization_list, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.data_configs.data_configs_abc.DataConfigABC.rename_dict, other instance in api/S2D4P.data.data_configs, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.config, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.load, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.mask, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.requested_times, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.return_metadata, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetABC.time_features, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.condition, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.condition_method, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.forecast, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.data.dataset.dataset_abc.DatasetConfigABC.lead_times, other instance in api/S2D4P.data.dataset, use :no-index: for one of them
+WARNING: autodoc: failed to import 'registry_imports' from module 'S2D4P.generic'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/generic/registry_imports.py", line 1, in <module>
+    import S2D4P.architectures.mlp  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/mlp/__init__.py", line 1, in <module>
+    from S2D4P.architectures.mlp.deterministic import AutoencoderConfig, Autoencoder
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/mlp/deterministic.py", line 5, in <module>
+    from S2D4P.architectures.architecture_abc import (
+    ...<3 lines>...
+    )
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/architecture_abc.py", line 6, in <module>
+    from timm.models.layers import trunc_normal_
+ModuleNotFoundError: No module named 'timm'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'inference_configs' from module 'S2D4P.inference'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/inference/inference_configs.py", line 7, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'predict' from module 'S2D4P.inference'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/inference/predict.py", line 1, in <module>
+    from S2D4P.inference.inference_configs import (
+    ...<3 lines>...
+    )
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/inference/inference_configs.py", line 7, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'cvae' from module 'S2D4P.inference.predictors'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/inference/predictors/cvae.py", line 8, in <module>
+    from S2D4P.core.trainer import clear_memory
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/trainer.py", line 13, in <module>
+    from S2D4P.core.models.cvae import cVAE
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/models/cvae.py", line 6, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'deterministic' from module 'S2D4P.inference.predictors'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/inference/predictors/deterministic.py", line 6, in <module>
+    from S2D4P.core.trainer import clear_memory
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/trainer.py", line 13, in <module>
+    from S2D4P.core.models.cvae import cVAE
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/core/models/cvae.py", line 6, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+<unknown>:1: WARNING: duplicate object description of S2D4P.inference.predictors.predictor_abc.PredictorABC.num_output_covariance_sampling, other instance in api/S2D4P.inference.predictors, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.inference.predictors.predictor_abc.PredictorABC.output_dir, other instance in api/S2D4P.inference.predictors, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.inference.predictors.predictor_abc.PredictorABC.output_sampler, other instance in api/S2D4P.inference.predictors, use :no-index: for one of them
+WARNING: autodoc: failed to import 'kld' from module 'S2D4P.loss'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/loss/kld.py", line 9, in <module>
+    from S2D4P.architectures.normalized_flows import NormalizedFlowModel
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/normalized_flows.py", line 8, in <module>
+    from S2D4P.architectures.architecture_abc import flowABC
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/architectures/architecture_abc.py", line 6, in <module>
+    from timm.models.layers import trunc_normal_
+ModuleNotFoundError: No module named 'timm'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'loss' from module 'S2D4P.loss'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/loss/loss.py", line 9, in <module>
+    from S2D4P.loss.registery import Registery
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/loss/registery.py", line 1, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+<unknown>:1: WARNING: duplicate object description of S2D4P.loss.loss_abc.LossABC.generative_context, other instance in api/S2D4P.loss, use :no-index: for one of them
+WARNING: autodoc: failed to import 'registery' from module 'S2D4P.loss'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/loss/registery.py", line 1, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'utils_loss' from module 'S2D4P.loss'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/loss/utils_loss.py", line 7, in <module>
+    from S2D4P.loss.loss import Losspipeline
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/loss/loss.py", line 9, in <module>
+    from S2D4P.loss.registery import Registery
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/loss/registery.py", line 1, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+<unknown>:1: WARNING: duplicate object description of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.dims, other instance in api/S2D4P.preprocessing, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.fitted, other instance in api/S2D4P.preprocessing, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.frequency, other instance in api/S2D4P.preprocessing, use :no-index: for one of them
+<unknown>:1: WARNING: duplicate object description of S2D4P.preprocessing.preprocessing_ABC.PreprocessModuleABC.large_ensemble, other instance in api/S2D4P.preprocessing, use :no-index: for one of them
+WARNING: autodoc: failed to import 'train' from module 'S2D4P.train'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/train/train.py", line 5, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+WARNING: autodoc: failed to import 'train_configs' from module 'S2D4P.train'; the following exception was raised:
+Traceback (most recent call last):
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 131, in _import_from_module_and_path
+    module = _import_module(module_name, try_reload=True)
+  File "/fs/site7/eccc/crd/cccma/users/rsa001/myvenvs/rsavenv/lib/python3.13/site-packages/sphinx/ext/autodoc/_dynamic/_importer.py", line 223, in _import_module
+    module = importlib.import_module(modname)
+  File "/home/scrd102/.local/share/uv/python/cpython-3.13.9-linux-x86_64-gnu/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 1027, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/S2D4P/train/train_configs.py", line 10, in <module>
+    import dacite
+ModuleNotFoundError: No module named 'dacite'
+ [autodoc.import_object]
+/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/docs/source/start_here/future_development.rst:3: WARNING: Title underline too short.
 
 Further Development
 ============ [docutils]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/start_here/future_development.rst:42: WARNING: Enumerated list ends without a blank line; unexpected unindent. [docutils]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/start_here/getting_started.rst:579: WARNING: Title underline too short.
+/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/docs/source/start_here/future_development.rst:42: WARNING: Enumerated list ends without a blank line; unexpected unindent. [docutils]
+/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/docs/source/start_here/getting_started.rst:579: WARNING: Title underline too short.
 
 3.7. Ensemble generation using output noise covariance
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ [docutils]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/start_here/getting_started.rst:579: WARNING: Title underline too short.
-
-3.7. Ensemble generation using output noise covariance
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ [docutils]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/start_here/readme.rst:4: WARNING: Title underline too short.
+/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/docs/source/start_here/readme.rst:4: WARNING: Title underline too short.
 
 Sub-seasonal to Decadal Predictions Post-Processing Package (S2D4P)
 ----------------------------------- [docutils]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/start_here/usage.rst:10: WARNING: Title underline too short.
+/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/docs/source/start_here/usage.rst:10: WARNING: Title underline too short.
 
 Inference
 -------- [docutils]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/start_here/usage.rst:10: WARNING: Title underline too short.
-
-Inference
--------- [docutils]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/start_here/usage.rst: WARNING: document isn't included in any toctree
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/api/S2D4P.core.models.rst:8: WARNING: more than one target found for cross-reference 'BatchData': S2D4P.inference.dataloader.BatchData, S2D4P.train.dataloader.BatchData [ref.python]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/api/S2D4P.core.models.rst:8: WARNING: more than one target found for cross-reference 'BatchData': S2D4P.inference.dataloader.BatchData, S2D4P.train.dataloader.BatchData [ref.python]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/api/S2D4P.core.models.rst:16: WARNING: more than one target found for cross-reference 'BatchData': S2D4P.inference.dataloader.BatchData, S2D4P.train.dataloader.BatchData [ref.python]
-/fs/homeu3/eccc/crd/cccma/rpg002/S2D4P/docs/source/api/S2D4P.core.models.rst:16: WARNING: more than one target found for cross-reference 'BatchData': S2D4P.inference.dataloader.BatchData, S2D4P.train.dataloader.BatchData [ref.python]
+/fs/homeu3/eccc/crd/cccma/rsa001/PRODUCTION_py/S2D4P/docs/source/start_here/usage.rst: WARNING: document isn't included in any toctree [toc.not_included]

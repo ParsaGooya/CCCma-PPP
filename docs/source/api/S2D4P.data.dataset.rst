@@ -9,21 +9,21 @@ S2D4P.data.dataset.dataset\_abc module
 
 .. automodule:: S2D4P.data.dataset.dataset_abc
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 S2D4P.data.dataset.operator module
 ----------------------------------
 
 .. automodule:: S2D4P.data.dataset.operator
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 Module contents
 ---------------
 
 .. automodule:: S2D4P.data.dataset
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
