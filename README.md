@@ -16,6 +16,19 @@ Package name recently changed from cccma_ppp to S2D4P.
 `pip` installable with `pip install .`. Or for development mode, `pip install -e .`.
 
 ---
+## Documentation
+
+Once the package and its dependencies are installed in your desired
+environment, run:
+
+```bash
+python scripts/build_and_view_docs.py
+```
+
+This command builds the HTML documentation and serves it locally.
+The documentation includes step-by-step guides, module overviews,
+and a comprehensive API reference.
+---
 # Usage
 
 ## Job Scheduling on ECCC's Science machines 
