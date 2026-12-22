@@ -28,6 +28,7 @@ python scripts/build_and_view_docs.py
 This command builds the HTML documentation and serves it locally.
 The documentation includes step-by-step guides, module overviews,
 and a comprehensive API reference.
+
 ---
 # Usage
 
