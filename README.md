@@ -4,6 +4,8 @@ A machine learning pipeline for post-processing seasonal-to-decadal predictions 
 
 The training framework supports a suite of deterministic and probabilistic models across multiple neural network architectures. Current applications include bias adjustment, ensemble boosting, and statistical downscaling.
 
+Adapting the pipeline to predictions from different forecasting systems is as simple as configuring the appropriate data paths and dimension names, as described in the documentation (see below).
+
 The package is currently under active development and is undergoing quality assurance (QA).
 
 ---
